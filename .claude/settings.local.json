@@ -3,7 +3,8 @@
     "allow": [
       "Skill(openspec:proposal)",
       "Bash(openspec:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(mvn:*)"
     ]
   }
 }
