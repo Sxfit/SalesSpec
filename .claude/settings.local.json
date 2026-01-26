@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Skill(openspec:proposal)",
-      "Bash(openspec:*)"
+      "Bash(openspec:*)",
+      "Bash(find:*)"
     ]
   }
 }
