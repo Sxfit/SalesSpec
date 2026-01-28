@@ -1,0 +1,55 @@
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "27.2.12479018"
+        kotlinVersion = "2.1.20"
+    }
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
+        maven {
+            url "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/"
+        }
+        maven {
+            url "https://dl.google.com/dl/android/maven2/"
+            name "Google"
+        }
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+// 把所有项目的 Maven 仓库都改成国内源
+allprojects {
+    repositories {
+        def ALIYUN_REPOSITORY_URL = 'https://maven.aliyun.com/repository/public'
+        def ALIYUN_JCENTER_URL = 'https://maven.aliyun.com/repository/public'
+        def ALIYUN_GOOGLE_URL = 'https://maven.aliyun.com/repository/google'
+        def ALIYUN_GRADLE_PLUGIN_URL = 'https://maven.aliyun.com/repository/gradle-plugin'
+        // Google Maven 仓库（AndroidX 测试库需要）
+        google()
+        mavenCentral()
+        maven { url ALIYUN_REPOSITORY_URL }
+        maven { url ALIYUN_JCENTER_URL }
+        maven { url ALIYUN_GOOGLE_URL }
+        maven { url ALIYUN_GRADLE_PLUGIN_URL }
+        maven {
+            url("$rootDir/../node_modules/detox/android")
+        }
+    }
+    
+    // 全局排除旧的 Android Support 库，强制使用 AndroidX
+    configurations.all {
+        exclude group: 'com.android.support'
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"

@@ -1,0 +1,15 @@
+{
+  "common.next_step": "下一步",
+  "common.confirm": "确定",
+  "common.cancel": "取消",
+  "common.skip": "跳过",
+  "common.action": "操作",
+  "common.amount": "金额",
+  "common.details": "详情",
+  "common.modify_success": "修改成功",
+  "common.submit": "提交",
+  "common.resend": "重新发送",
+  "common.reinput": "重新输入",
+  "common.currency": "common.currency_1",
+  "common.acknowledged": "知道了"
+}

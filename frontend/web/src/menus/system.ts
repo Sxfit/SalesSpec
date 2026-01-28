@@ -1,0 +1,49 @@
+export default [
+  {
+    code: 'PLATFORM',
+    label: '平台管理',
+    children: [
+      {
+        code: 'TENANT',
+        label: '租户管理',
+        path: '/platform/tenant',
+        remark: '这个字段用于作为备注，用于描述菜单功能',
+        children: [
+          {
+            code: 'TENANT_ADD',
+            type: 'action',
+            label: '添加租户',
+            children: [
+              {
+                code: 'TENANT_ADD_API',
+                type: 'api',
+                label: '添加租户API',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    code: 'SYSTEM',
+    label: '系统管理',
+    children: [
+      {
+        code: 'ORGANIZATION',
+        label: '组织管理',
+        path: '/system/organization',
+      },
+      {
+        code: 'USERS',
+        label: '用户管理',
+        path: '/system/users',
+      },
+      {
+        code: 'ROLES',
+        label: '角色管理',
+        path: '/system/roles',
+      },
+    ],
+  },
+];

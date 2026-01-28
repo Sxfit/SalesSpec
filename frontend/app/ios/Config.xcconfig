@@ -1,0 +1,10 @@
+//
+//  Config.xcconfig
+//  vpxlm
+//
+//  Created by iCoding on 2023/12/12.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+#include? "tmp.xcconfig"

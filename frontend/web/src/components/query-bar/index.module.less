@@ -1,0 +1,40 @@
+.root {
+  margin-bottom: 16px;
+  background: #fff;
+  width: 100%;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.more {
+  margin-top: 8px;
+
+  &.collapsed {
+    display: none;
+  }
+
+  :global {
+    .ant-form-item {
+      margin-right: 0;
+    }
+  }
+}
+
+.icon {
+  transform: rotateZ(-90deg);
+  transition: 300ms;
+
+  &.collapsed {
+    transform: rotateZ(90deg);
+  }
+}
+
+.count {
+  margin-left: 4px;
+  font-size: 12px;
+}

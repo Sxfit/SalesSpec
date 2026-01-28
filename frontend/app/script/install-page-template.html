@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>{{APP_NAME}} - 安装</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .app-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 26px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .app-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .app-version {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .app-info {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .install-button {
+            display: inline-block;
+            width: 100%;
+            padding: 18px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            border: none;
+            cursor: pointer;
+        }
+
+        .install-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .install-button:active {
+            transform: translateY(0);
+        }
+
+        .download-button {
+            display: inline-block;
+            width: 100%;
+            padding: 15px 30px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .download-button:hover {
+            background: #f8f9ff;
+        }
+
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 12px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .instructions h3 {
+            color: #856404;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            color: #856404;
+            font-size: 14px;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .app-icon {
+                width: 100px;
+                height: 100px;
+                font-size: 50px;
+            }
+
+            .app-name {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-icon">📱</div>
+        <h1 class="app-name" id="appName">{{APP_NAME}}</h1>
+        <p class="app-version" id="appVersion">版本 {{APP_VERSION}}</p>
+
+        <div class="app-info">
+            <div class="info-item">
+                <span class="info-label">构建日期</span>
+                <span class="info-value" id="buildDate">{{BUILD_DATE}}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">文件大小</span>
+                <span class="info-value" id="fileSize">{{FILE_SIZE}}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">最低系统版本</span>
+                <span class="info-value">iOS 15.1+</span>
+            </div>
+        </div>
+
+        <button class="install-button" id="installButton" onclick="installApp()">
+            📲 立即安装
+        </button>
+
+        <a href="{{IPA_FILE}}" class="download-button" id="downloadButton" download>
+            ⬇️ 下载 IPA 文件
+        </a>
+
+        <div class="status" id="status"></div>
+
+        <div class="instructions">
+            <h3>📋 安装说明</h3>
+            <ol>
+                <li>点击"立即安装"按钮，系统会自动开始安装</li>
+                <li>如果提示"无法验证应用"，请前往：设置 → 通用 → VPN与设备管理 → 信任开发者</li>
+                <li>安装完成后，即可在桌面找到应用图标</li>
+                <li>如遇到问题，可尝试使用"下载 IPA 文件"手动安装</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            appName: '{{APP_NAME}}',
+            appVersion: '{{APP_VERSION}}',
+            bundleId: '{{BUNDLE_ID}}',
+            ipaUrl: '{{IPA_FILE}}',
+            manifestUrl: '{{MANIFEST_URL}}',
+        };
+
+        function installApp() {
+            const statusEl = document.getElementById('status');
+            
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            if (!isIOS) {
+                showStatus('请在 iOS 设备上打开此页面进行安装', 'error');
+                return;
+            }
+
+            const manifestUrl = new URL(CONFIG.manifestUrl, window.location.href).href;
+            const installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`;
+
+            showStatus('正在跳转到安装页面...', 'success');
+            window.location.href = installUrl;
+
+            setTimeout(() => {
+                showStatus('如果安装未开始，请检查 manifest.plist 文件是否正确配置', 'error');
+            }, 2000);
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

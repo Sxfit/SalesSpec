@@ -1,0 +1,15 @@
+{
+  "common.next_step": "Next step",
+  "common.confirm": "Confirm",
+  "common.cancel": "Cancel",
+  "common.skip": "Skip",
+  "common.action": "Operations",
+  "common.amount": "Amount",
+  "common.details": "Details",
+  "common.modify_success": "Modified Successfully",
+  "common.submit": "Submit",
+  "common.resend": "Resend",
+  "common.reinput": "Re-enter",
+  "common.currency": "common.currency_1",
+  "common.acknowledged": "Got it"
+}

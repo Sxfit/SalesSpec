@@ -1,0 +1,29 @@
+@import url('@/theme.module.less');
+
+.root {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  color: @logoColor;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  word-break: keep-all;
+  font-size: 20px;
+  cursor: pointer;
+
+  &.collapsed {
+    justify-content: center;
+
+    .logo {
+      margin-right: 0;
+    }
+  }
+}
+
+.logo {
+  height: 25px;
+  width: 25px;
+  margin-right: 8px;
+}

@@ -1,0 +1,13 @@
+diff --git a/node_modules/@rneui/base/dist/Input/Input.js b/node_modules/@rneui/base/dist/Input/Input.js
+index bc24401..e08fe02 100644
+--- a/node_modules/@rneui/base/dist/Input/Input.js
++++ b/node_modules/@rneui/base/dist/Input/Input.js
+@@ -37,7 +37,7 @@ export class Input extends React.Component {
+         this.input.blur();
+     }
+     clear() {
+-        this.input.clear();
++        // this.input.clear();
+     }
+     isFocused() {
+         return this.input.isFocused();

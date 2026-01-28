@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    
+    <!-- 
+        Fix for Android 12+ requirement: android:exported must be explicitly specified
+        for androidx.test.core.app.InstrumentationActivityInvoker activities
+    -->
+    <application>
+        <!-- BootstrapActivity for InstrumentationActivityInvoker -->
+        <activity
+            android:name="androidx.test.core.app.InstrumentationActivityInvoker$BootstrapActivity"
+            android:exported="false"
+            tools:replace="android:exported" />
+        
+        <!-- EmptyActivity for InstrumentationActivityInvoker -->
+        <activity
+            android:name="androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity"
+            android:exported="false"
+            tools:replace="android:exported" />
+        
+        <!-- EmptyFloatingActivity for InstrumentationActivityInvoker -->
+        <activity
+            android:name="androidx.test.core.app.InstrumentationActivityInvoker$EmptyFloatingActivity"
+            android:exported="false"
+            tools:replace="android:exported" />
+    </application>
+</manifest>
+

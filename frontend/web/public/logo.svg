@@ -1,0 +1,14 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7700"/>
+      <stop offset="100%" stop-color="#FF5500"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M128 24 L218 76 V180 L128 232 L38 180 V76 L128 24Z" fill="none" stroke="#FF7700" stroke-width="16" stroke-linejoin="round"/>
+
+  <path d="M128 60 L188 95 V165 L128 200 L68 165 V95 L128 60Z" fill="url(#cubeGrad)"/>
+
+  <path d="M128 60 L188 95 L128 130 L68 95 Z" fill="white" opacity="0.3"/>
+</svg>

@@ -1,0 +1,22 @@
+diff --git a/node_modules/react-native-image-viewing/dist/components/ImageDefaultHeader.js b/node_modules/react-native-image-viewing/dist/components/ImageDefaultHeader.js
+index 33c9def..11efc30 100644
+--- a/node_modules/react-native-image-viewing/dist/components/ImageDefaultHeader.js
++++ b/node_modules/react-native-image-viewing/dist/components/ImageDefaultHeader.js
+@@ -6,7 +6,7 @@
+  *
+  */
+ import React from "react";
+-import { SafeAreaView, Text, TouchableOpacity, StyleSheet } from "react-native";
++import { SafeAreaView, StyleSheet, Text, TouchableOpacity } from "react-native";
+ const HIT_SLOP = { top: 16, left: 16, bottom: 16, right: 16 };
+ const ImageDefaultHeader = ({ onRequestClose }) => (<SafeAreaView style={styles.root}>
+     <TouchableOpacity style={styles.closeButton} onPress={onRequestClose} hitSlop={HIT_SLOP}>
+@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
+     },
+     closeButton: {
+         marginRight: 8,
+-        marginTop: 8,
++        marginTop: 50,
+         width: 44,
+         height: 44,
+         alignItems: "center",

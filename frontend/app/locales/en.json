@@ -1,0 +1,8 @@
+{
+    "welcome": "欢迎，{{name}}",
+    "greeting": "Hello, {{name}}!",
+    "settings": {
+        "title": "Settings",
+        "language": "Language"
+    }
+}
