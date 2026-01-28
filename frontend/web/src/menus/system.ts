@@ -40,6 +40,16 @@ export default [
         path: '/system/users',
       },
       {
+        code: 'LEAD_SOURCES',
+        label: '线索来源管理',
+        path: '/system/lead-sources',
+      },
+      {
+        code: 'LEAD_POOL',
+        label: '公海池管理',
+        path: '/system/lead-pool',
+      },
+      {
         code: 'ROLES',
         label: '角色管理',
         path: '/system/roles',

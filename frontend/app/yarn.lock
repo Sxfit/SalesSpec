@@ -2287,7 +2287,7 @@
     react-native-drawer-layout "^4.2.1"
     use-latest-callback "^0.2.4"
 
-"@react-navigation/elements@^2.9.42", "@react-navigation/elements@^2.9.5":
+"@react-navigation/elements@^2.9.5":
   version "2.9.5"
   resolved "https://registry.npmmirror.com/@react-navigation/elements/-/elements-2.9.5.tgz#29f68c4975351724dcfe1d3bdc76c4d6dc65fc33"
   integrity sha512-iHZU8rRN1014Upz73AqNVXDvSMZDh5/ktQ1CMe21rdgnOY79RWtHHBp9qOS3VtqlUVYGkuX5GEw5mDt4tKdl0g==

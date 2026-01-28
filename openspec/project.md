@@ -43,11 +43,18 @@
 - **认证**：JWT + Spring Security
 - **API文档**：Knife4j
 
+## Architecture Patterns
+
+- 采用组件化设计
+- 前后端分离
+- RESTful API 设计
+- 响应式设计原则
+
 ## 约定与规范
 
 ### 前端约定与规范
 
-分别开发移动端和 web端，两端都要有一样的功能.
+分别开发移动端和 web端，两端都要开发一样的功能.
 移动端请查看./app.md
 web端请查看./web.md。
 
