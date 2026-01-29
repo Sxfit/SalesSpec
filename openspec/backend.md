@@ -118,7 +118,7 @@ spring:
 ### 4. 启动项目
 
 ```bash
-mvn spring-boot:run
+docker-compose up -d
 ```
 
 ### 5. 访问 API 文档
