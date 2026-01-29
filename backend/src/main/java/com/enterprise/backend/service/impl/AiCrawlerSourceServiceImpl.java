@@ -33,7 +33,7 @@ public class AiCrawlerSourceServiceImpl extends ServiceImpl<AiCrawlerSourceMappe
         implements AiCrawlerSourceService {
 
     @Override
-    public PageResult<AiCrawlerSourceVO> pageQuery(AiCrawlerSourceQueryDTO query) {
+    public IPage<AiCrawlerSourceVO> pageQuery(AiCrawlerSourceQueryDTO query) {
         // 构建查询条件
         LambdaQueryWrapper<AiCrawlerSource> wrapper = new LambdaQueryWrapper<>();
 
@@ -87,12 +87,13 @@ public class AiCrawlerSourceServiceImpl extends ServiceImpl<AiCrawlerSourceMappe
 
         IPage<AiCrawlerSource> pageResult = this.page(pageParam, wrapper);
 
-        // 转换为VO
-        List<AiCrawlerSourceVO> voList = pageResult.getRecords().stream()
+        // 转换为VO并返回
+        Page<AiCrawlerSourceVO> voPage = new Page<>(pageParam.getCurrent(), pageParam.getSize(), pageResult.getTotal());
+        voPage.setRecords(pageResult.getRecords().stream()
                 .map(this::convertToVO)
-                .toList();
+                .toList());
 
-        return new PageResult<>(voList, pageResult.getTotal(), pageNum, pageSize);
+        return voPage;
     }
 
     @Override

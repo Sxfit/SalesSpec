@@ -70,6 +70,35 @@ public class LeadServiceImpl extends ServiceImpl<LeadMapper, Lead> implements Le
         return true;
     }
 
+    @Override
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
+    public Lead createFromCrawler(Lead lead) {
+        // 品牌名称 + 品牌国家/地区 组合唯一性校验
+        if (existsBrandCombination(lead.getCustomerName(), lead.getBrandCountry(), null)) {
+            throw new BusinessException(String.format("品牌'%s'在'%s'已存在", lead.getCustomerName(), lead.getBrandCountry()));
+        }
+
+        // 设置默认值
+        if (lead.getLeadNo() == null) {
+            lead.setLeadNo("AI" + System.currentTimeMillis());
+        }
+        if (lead.getLeadStatus() == null) {
+            lead.setLeadStatus("UNASSIGNED");
+        }
+        if (lead.getTags() == null) {
+            lead.setTags("AI");
+        } else if (!lead.getTags().contains("AI")) {
+            lead.setTags("AI," + lead.getTags());
+        }
+
+        boolean saved = this.save(lead);
+        if (!saved) {
+            throw new BusinessException("创建线索失败");
+        }
+
+        return lead;
+    }
+
     /**
      * 校验品牌名称 + 品牌国家/地区组合是否已存在
      *

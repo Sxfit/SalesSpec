@@ -1,10 +1,10 @@
 package com.enterprise.backend.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.enterprise.backend.dto.AiCrawlerSourceDTO;
 import com.enterprise.backend.dto.AiCrawlerSourceQueryDTO;
 import com.enterprise.backend.dto.AiCrawlerSourceVO;
 import com.enterprise.backend.entity.AiCrawlerSource;
-import com.enterprise.backend.common.result.PageResult;
 import com.enterprise.backend.common.result.Result;
 import com.enterprise.backend.service.AiCrawlerSourceService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,8 +30,8 @@ public class AiCrawlerSourceController {
     @Operation(summary = "分页查询爬虫来源配置")
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('ai:crawler:list')")
-    public Result<PageResult<AiCrawlerSourceVO>> pageQuery(AiCrawlerSourceQueryDTO query) {
-        PageResult<AiCrawlerSourceVO> result = aiCrawlerSourceService.pageQuery(query);
+    public Result<IPage<AiCrawlerSourceVO>> pageQuery(AiCrawlerSourceQueryDTO query) {
+        IPage<AiCrawlerSourceVO> result = aiCrawlerSourceService.pageQuery(query);
         return Result.success(result);
     }
 

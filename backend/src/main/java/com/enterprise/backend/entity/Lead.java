@@ -188,6 +188,28 @@ public class Lead extends BaseEntity {
     private String remark;
 
     /**
+     * 来源URL(可跳转原链接)
+     */
+    @Size(max = 1000, message = "来源URL长度不能超过1000个字符")
+    @TableField("source_url")
+    @Schema(description = "来源URL(可跳转原链接)")
+    private String sourceUrl;
+
+    /**
+     * 数据置信度评分(0-100)
+     */
+    @TableField("confidence_score")
+    @Schema(description = "数据置信度评分(0-100)")
+    private Integer confidenceScore;
+
+    /**
+     * 是否需要人工复核
+     */
+    @TableField("needs_review")
+    @Schema(description = "是否需要人工复核")
+    private Boolean needsReview;
+
+    /**
      * 最后跟进时间
      */
     @TableField("last_follow_time")

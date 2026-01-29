@@ -35,5 +35,13 @@ public interface LeadService extends IService<Lead> {
      * @return 是否分配成功
      */
     boolean assignLeads(List<Long> leadIds, Long ownerId, String ownerName);
+
+    /**
+     * 从爬虫创建线索(用于AI爬虫批量导入)
+     *
+     * @param lead 线索实体
+     * @return 创建的线索
+     */
+    Lead createFromCrawler(Lead lead);
 }
 
