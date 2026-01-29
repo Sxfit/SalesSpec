@@ -68,7 +68,8 @@ public class LeadController {
     }
 
     /**
-     * 分页查询公海池线索
+     * 分页查询公海池线索。
+     * 使用 MyBatis-Plus Page 进行 LIMIT 分页，避免全表扫描；排序字段 update_time 已建索引 idx_update_time。
      */
     @Operation(summary = "分页查询公海池线索")
     @GetMapping("/page")

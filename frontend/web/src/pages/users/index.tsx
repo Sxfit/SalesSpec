@@ -1,16 +1,16 @@
 import { commonPagination } from '@/commons';
 import {
-  AddButton,
-  DeleteButton,
-  ResetButton,
-  SearchButton,
+    AddButton,
+    DeleteButton,
+    ResetButton,
+    SearchButton,
 } from '@/components';
 import { config } from '@/config-hoc';
 import type { UserEntity } from '@/pages/users/types.ts';
 import {
-  DeleteOutlined,
-  FileSearchOutlined,
-  FormOutlined,
+    DeleteOutlined,
+    FileSearchOutlined,
+    FormOutlined,
 } from '@ant-design/icons';
 import { AutoGrid, FormItem, Operator, PageContent, Table } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
@@ -207,7 +207,7 @@ function Users() {
           total,
           onChange: (pageNum, pageSize) => handleSearch({ pageNum, pageSize }),
         }}
-        // pagination={false}
+        scroll={{ y: 500 }}
       />
     </PageContent>
   );

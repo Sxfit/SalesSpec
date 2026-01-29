@@ -345,7 +345,7 @@ function AssignmentRules() {
           onChange: (page, size) => handleSearch({ pageNum: page, pageSize: size }),
           pageSizeOptions: [20, 50, 100, 200, 1000],
         }}
-        scroll={{ x: 1500 }}
+        scroll={{ x: 1500, y: 500 }}
       />
     </PageContent>
   );

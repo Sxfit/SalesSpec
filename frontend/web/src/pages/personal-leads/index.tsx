@@ -376,7 +376,7 @@ function PersonalLeads() {
             handleSearch({ pageNum: page, pageSize: size }),
           pageSizeOptions: [20, 50, 100, 200, 1000],
         }}
-        scroll={{ x: 1400 }}
+        scroll={{ x: 1400, y: 500 }}
       />
     </PageContent>
   );

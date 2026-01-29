@@ -1,18 +1,18 @@
 import { ajax } from '@/api';
 import { commonPagination } from '@/commons';
 import {
-    AddButton,
-    DeleteButton,
-    ResetButton,
-    SearchButton,
+  AddButton,
+  DeleteButton,
+  ResetButton,
+  SearchButton,
 } from '@/components';
 import { config } from '@/config-hoc';
 import { t } from '@/i18n';
 import {
-    CheckCircleTwoTone,
-    CloseCircleTwoTone,
-    FileSearchOutlined,
-    FormOutlined,
+  CheckCircleTwoTone,
+  CloseCircleTwoTone,
+  FileSearchOutlined,
+  FormOutlined,
 } from '@ant-design/icons';
 import { AutoGrid, FormItem, Operator, PageContent, Table } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
@@ -309,7 +309,7 @@ function LeadSources() {
           onChange: (page, size) => handleSearch({ pageNum: page, pageSize: size }),
           pageSizeOptions: [20, 50, 100, 200, 1000],
         }}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 1200, y: 500 }}
       />
     </PageContent>
   );
