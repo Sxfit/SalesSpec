@@ -1,6 +1,6 @@
 # 已完成模块测试指南
 
-后端 API 统一前缀：`/api`，即完整基址为 `http://localhost:8080/api`。
+后端 API 统一前缀：`/api/v1`，即完整基址为 `http://localhost:8080/api/v1`。
 
 ---
 
@@ -40,21 +40,21 @@ docker-compose up -d mysql redis
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-服务启动后，API 文档：http://localhost:8080/api/doc.html
+服务启动后，API 文档：http://localhost:8080/api/v1/doc.html
 
 ---
 
-### 2. 待办模块 `/api/todo`
+### 2. 待办模块 `/api/v1/todo`
 
 | 操作       | 方法 | URL                    | 说明 |
 |------------|------|------------------------|------|
-| 分页查询   | GET  | /api/todo/page         | 参数: current, size, brandName, todoStatus, visitMethod 等 |
-| 详情       | GET  | /api/todo/{id}         | 路径参数: id |
-| 新增       | POST | /api/todo              | Body: JSON 见下 |
-| 更新       | PUT  | /api/todo/{id}         | Body: 同新增字段 |
-| 完成待办   | POST | /api/todo/{id}/complete | 参数: cooperationIntent, salesStage, visitDetails |
-| 删除       | DELETE | /api/todo/{id}       | 仅未完成可删 |
-| 统计       | GET  | /api/todo/statistics   | 可选: belongEmployeeId, participantId |
+| 分页查询   | GET  | /api/v1/todo/page         | 参数: current, size, brandName, todoStatus, visitMethod 等 |
+| 详情       | GET  | /api/v1/todo/{id}         | 路径参数: id |
+| 新增       | POST | /api/v1/todo              | Body: JSON 见下 |
+| 更新       | PUT  | /api/v1/todo/{id}         | Body: 同新增字段 |
+| 完成待办   | POST | /api/v1/todo/{id}/complete | 参数: cooperationIntent, salesStage, visitDetails |
+| 删除       | DELETE | /api/v1/todo/{id}       | 仅未完成可删 |
+| 统计       | GET  | /api/v1/todo/statistics   | 可选: belongEmployeeId, participantId |
 
 **新增待办示例 Body（JSON）：**
 
@@ -77,31 +77,31 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 ```bash
 # 新增待办
-curl -X POST "http://localhost:8080/api/todo" \
+curl -X POST "http://localhost:8080/api/v1/todo" \
   -H "Content-Type: application/json" \
   -d '{"todoContent":"测试待办","brandName":"品牌A","brandCountry":"CN","contactName":"李四","contactPhone":"13900000000","startTime":"2026-01-30T10:00:00","endTime":"2026-01-30T11:00:00","visitMethod":"1","belongEmployeeId":1,"belongEmployeeName":"测试用户"}'
 
 # 分页查询
-curl "http://localhost:8080/api/todo/page?current=1&size=20"
+curl "http://localhost:8080/api/v1/todo/page?current=1&size=20"
 
 # 统计
-curl "http://localhost:8080/api/todo/statistics"
+curl "http://localhost:8080/api/v1/todo/statistics"
 ```
 
 ---
 
-### 3. 个人线索模块 `/api/personal-leads`
+### 3. 个人线索模块 `/api/v1/personal-leads`
 
 | 操作         | 方法 | URL                           | 说明 |
 |--------------|------|-------------------------------|------|
-| 分页查询     | GET  | /api/personal-leads/page     | 必传: userId；可选: deptId, isManager, leadStatus, customerName 等 |
-| 详情         | GET  | /api/personal-leads/{id}     | 必传: userId；可选: deptId, isManager（权限校验） |
-| 新增         | POST | /api/personal-leads          | 必传: userId, userName；可选: deptId |
-| 更新         | PUT  | /api/personal-leads/{id}     | 必传: userId；可选: deptId, isManager |
-| 更新状态     | PUT  | /api/personal-leads/{id}/status | 参数: newStatus(PENDING/FOLLOWING/CONVERTED), userId, deptId, isManager |
-| 释放回公海池 | POST | /api/personal-leads/release  | Body: leadIds 数组；参数: userId, deptId, isManager |
-| 状态历史     | GET  | /api/personal-leads/{id}/status-history | 参数: userId, deptId, isManager |
-| 统计         | GET  | /api/personal-leads/statistics | 参数: userId, deptId, isManager |
+| 分页查询     | GET  | /api/v1/personal-leads/page     | 必传: userId；可选: deptId, isManager, leadStatus, customerName 等 |
+| 详情         | GET  | /api/v1/personal-leads/{id}     | 必传: userId；可选: deptId, isManager（权限校验） |
+| 新增         | POST | /api/v1/personal-leads          | 必传: userId, userName；可选: deptId |
+| 更新         | PUT  | /api/v1/personal-leads/{id}     | 必传: userId；可选: deptId, isManager |
+| 更新状态     | PUT  | /api/v1/personal-leads/{id}/status | 参数: newStatus(PENDING/FOLLOWING/CONVERTED), userId, deptId, isManager |
+| 释放回公海池 | POST | /api/v1/personal-leads/release  | Body: leadIds 数组；参数: userId, deptId, isManager |
+| 状态历史     | GET  | /api/v1/personal-leads/{id}/status-history | 参数: userId, deptId, isManager |
+| 统计         | GET  | /api/v1/personal-leads/statistics | 参数: userId, deptId, isManager |
 
 **新增个人线索示例 Body：**
 
@@ -120,34 +120,34 @@ curl "http://localhost:8080/api/todo/statistics"
 
 ```bash
 # 新增个人线索（需带 userId, userName）
-curl -X POST "http://localhost:8080/api/personal-leads?userId=1&userName=admin" \
+curl -X POST "http://localhost:8080/api/v1/personal-leads?userId=1&userName=admin" \
   -H "Content-Type: application/json" \
   -d '{"customerName":"品牌B","brandCountry":"CN","contactName":"王五","contactPhone":"13700000000","leadSource":"ONLINE_AD"}'
 
 # 分页查询（当前用户 1，非主管）
-curl "http://localhost:8080/api/personal-leads/page?current=1&size=20&userId=1"
+curl "http://localhost:8080/api/v1/personal-leads/page?current=1&size=20&userId=1"
 
 # 统计
-curl "http://localhost:8080/api/personal-leads/statistics?userId=1"
+curl "http://localhost:8080/api/v1/personal-leads/statistics?userId=1"
 ```
 
 ---
 
-### 4. 公海池模块 `/api/lead-pool`
+### 4. 公海池模块 `/api/v1/lead-pool`
 
 与现有实现一致，用于：创建线索、分配线索、导入导出等。分配后线索会进入个人线索（ownerId 不为空，状态 FOLLOWING）。
 
 ---
 
-### 5. 自动分配规则模块 `/api/assignment-rules`
+### 5. 自动分配规则模块 `/api/v1/assignment-rules`
 
 | 操作   | 方法   | URL                              |
 |--------|--------|----------------------------------|
-| 分页   | GET    | /api/assignment-rules/page     |
-| 详情   | GET    | /api/assignment-rules/{id}     |
-| 新增   | POST   | /api/assignment-rules          |
-| 更新   | PUT    | /api/assignment-rules/{id}     |
-| 删除   | DELETE | /api/assignment-rules/{id}      |
+| 分页   | GET    | /api/v1/assignment-rules/page     |
+| 详情   | GET    | /api/v1/assignment-rules/{id}     |
+| 新增   | POST   | /api/v1/assignment-rules          |
+| 更新   | PUT    | /api/v1/assignment-rules/{id}     |
+| 删除   | DELETE | /api/v1/assignment-rules/{id}      |
 
 定时任务（无需调 API）：
 

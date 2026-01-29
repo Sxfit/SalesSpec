@@ -15,7 +15,7 @@ spring:
 server:
   port: 8080
   servlet:
-    context-path: /api
+    context-path: /api/v1
   tomcat:
     uri-encoding: UTF-8
     threads:

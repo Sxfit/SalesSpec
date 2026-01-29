@@ -21,7 +21,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 客户服务实现（线索转客户）
@@ -57,13 +60,13 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
             throw new BusinessException("请选择要转化的线索");
         }
 
-        List<Lead> leads = leadIds.stream()
-                .map(leadMapper::selectById)
-                .filter(Objects::nonNull)
-                .toList();
-        if (leads.size() != leadIds.size()) {
+        // 批量查询线索，避免 N+1；按 leadIds 顺序排列以保持“第一个线索”语义
+        List<Lead> batch = leadMapper.selectBatchIds(leadIds);
+        if (batch == null || batch.size() != leadIds.size()) {
             throw new BusinessException("部分线索不存在");
         }
+        Map<Long, Lead> byId = batch.stream().collect(Collectors.toMap(Lead::getId, Function.identity()));
+        List<Lead> leads = leadIds.stream().map(byId::get).filter(Objects::nonNull).toList();
 
         // 多线索合并校验：介绍人、线索来源、活动名称必须一致
         if (leads.size() > 1) {

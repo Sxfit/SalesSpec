@@ -49,6 +49,7 @@ public class AddressFormatUtil {
                 new String[]{"地址", "城市", "州/省", "邮编", "国家"},
                 new String[]{"Address", "City", "State/Province", "Postal Code", "Country"},
                 ", ",
+                ", ",
                 "\n"
         ));
 
@@ -60,6 +61,7 @@ public class AddressFormatUtil {
                 new String[]{"country", "state", "city", "district", "address", "postalCode"},
                 new String[]{"国家", "省", "市", "区", "详细地址", "邮编"},
                 new String[]{"Country", "Province", "City", "District", "Address", "Postal Code"},
+                "",
                 "",
                 "\n"
         ));
@@ -73,6 +75,7 @@ public class AddressFormatUtil {
                 new String[]{"国家", "街道地址", "城市", "州", "邮编"},
                 new String[]{"Country", "Street Address", "City", "State", "ZIP Code"},
                 ", ",
+                ", ",
                 ", "
         ));
 
@@ -84,6 +87,7 @@ public class AddressFormatUtil {
                 new String[]{"country", "state", "city", "address", "building", "postalCode"},
                 new String[]{"国家", "都道府县", "市区町村", "番地", "建物名", "邮编"},
                 new String[]{"Country", "Prefecture", "City/Ward/Town", "Address", "Building", "Postal Code"},
+                "",
                 "",
                 "\n"
         ));
@@ -97,6 +101,7 @@ public class AddressFormatUtil {
                 new String[]{"国家", "街道", "邮编", "城市"},
                 new String[]{"Country", "Street Address", "Postal Code", "City"},
                 ", ",
+                ", ",
                 "\n"
         ));
 
@@ -108,6 +113,7 @@ public class AddressFormatUtil {
                 new String[]{"country", "address", "postalCode"},
                 new String[]{"国家", "地址", "邮编"},
                 new String[]{"Country", "Address", "Postal Code"},
+                ", ",
                 ", ",
                 "\n"
         ));
@@ -340,9 +346,14 @@ public class AddressFormatUtil {
         private String[] labelsEn;
 
         /**
-         * 同行分隔符
+         * 同行分隔符（中文）
          */
         private String separatorZh;
+
+        /**
+         * 同行分隔符（英文）
+         */
+        private String separatorEn;
 
         /**
          * 换行符

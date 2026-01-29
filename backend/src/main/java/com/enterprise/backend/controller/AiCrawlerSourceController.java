@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Tag(name = "AI爬虫来源配置", description = "配置各个平台的爬虫参数")
 @RestController
-@RequestMapping("/api/v1/ai-crawler-sources")
+@RequestMapping("/ai-crawler-sources")
 @RequiredArgsConstructor
 public class AiCrawlerSourceController {
 

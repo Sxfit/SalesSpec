@@ -22,7 +22,7 @@ public class BackendApplication {
 
                 ======================================
                   企业级后端框架启动成功！
-                  API 文档地址: http://localhost:8080/doc.html
+                  API 文档地址: http://localhost:8080/api/v1/doc.html
                 ======================================
                 """);
     }

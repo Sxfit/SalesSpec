@@ -95,13 +95,15 @@ public class DataIsolationService {
 
             // GDPR 数据传输限制
             if (sourceIsEu && !targetIsEu) {
-                // 从欧盟向非欧盟传输
+                // 从欧盟向非欧盟传输：低分类数据可放行
+                if (classification == DataClassification.PUBLIC ||
+                        classification == DataClassification.INTERNAL) {
+                    return CrossBorderResult.allow("低敏感数据跨境传输允许");
+                }
                 if (classification == DataClassification.CONFIDENTIAL ||
                         classification == DataClassification.RESTRICTED) {
                     return CrossBorderResult.requireApproval("高敏感数据跨境传输需要审批");
                 }
-
-                // 需要有适当保障措施
                 return CrossBorderResult.requireApproval("欧盟数据向第三国传输需要适当保障");
             }
         }

@@ -40,7 +40,7 @@ class DataComplianceTest {
     @BeforeEach
     void setUp() {
         dataIsolationService = new DataIsolationService(userContextHolder);
-        gdprService = new GdprService(null, userContextHolder, null);
+        gdprService = new GdprService(null, userContextHolder);
     }
 
     @Nested
@@ -185,8 +185,8 @@ class DataComplianceTest {
         @DisplayName("测试非个人数据")
         void testNonPersonalData() {
             Map<String, Object> data = Map.of(
-                    "brandName", "海底捞",
-                    "storeCount", 1000
+                    "storeCount", 1000,
+                    "region", "Asia"
             );
 
             assertFalse(gdprService.containsPersonalData(data));

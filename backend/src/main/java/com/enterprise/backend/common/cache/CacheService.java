@@ -70,8 +70,9 @@ public class CacheService {
             log.warn("读取枚举缓存失败: {}", cacheKey, e);
         }
 
-        // 缓存未命中,从数据库加载
-        List<EnumI18nUtil.EnumDisplayItem<?>> result = enumI18nUtil.getEnumDisplayList(enumClass, EnumI18nUtil.EnumDisplayItem::getValue);
+        // 缓存未命中,从数据库加载(枚举名作为 value)
+        @SuppressWarnings("unchecked")
+        List<EnumI18nUtil.EnumDisplayItem<?>> result = (List<EnumI18nUtil.EnumDisplayItem<?>>) (List<?>) enumI18nUtil.getEnumDisplayList(enumClass, Enum::name);
         if (result != null && !result.isEmpty()) {
             putEnumDisplayList(enumClass, result);
         }

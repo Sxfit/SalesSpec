@@ -1,6 +1,6 @@
 import { ajax } from '@/api';
-import { config } from '@/config-hoc';
 import { getCurrentUserForApi } from '@/commons';
+import { config } from '@/config-hoc';
 import type { TodoEntity } from '@/pages/todos/types';
 import { Content, FormItem } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';

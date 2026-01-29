@@ -226,13 +226,13 @@ public class UserContextHolder {
     /**
      * 获取当前用户部门名称
      *
-     * @return 部门名称
+     * @return 部门名称（User 实体暂无部门关联时返回昵称或 null）
      */
     public String getCurrentUserDeptName() {
         User user = getCurrentUser();
-        if (user == null || user.getDepartment() == null) {
+        if (user == null) {
             return null;
         }
-        return user.getDepartment().getName();
+        return user.getNickname();
     }
 }

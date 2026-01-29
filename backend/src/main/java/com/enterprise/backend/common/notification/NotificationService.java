@@ -199,7 +199,7 @@ public class NotificationService {
      * 发送通知(内部方法)
      */
     private NotificationResult sendNotification(String type, String title, String content,
-                                                String recipientId, String recipientEmail,
+                                                Long recipientId, String recipientEmail,
                                                 String workWechatUserId, String detailUrl,
                                                 Locale locale) {
         String notificationId = UUID.randomUUID().toString();

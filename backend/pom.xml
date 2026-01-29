@@ -82,6 +82,24 @@
             <version>${mybatis-plus.version}</version>
         </dependency>
 
+        <!-- Spring Data JPA (审计/Audit、GDPR 模块使用) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Jakarta Mail (邮件通知) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- Thymeleaf (邮件模板) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
         <!-- MyBatis-Plus 代码生成器(可选,用于开发环境) -->
         <dependency>
             <groupId>com.baomidou</groupId>

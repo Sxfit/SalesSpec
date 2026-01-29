@@ -304,6 +304,10 @@ class NotificationServiceTest {
         @Test
         @DisplayName("测试有效邮箱验证")
         void testValidEmail() {
+            when(emailService.isValidEmail(anyString())).thenAnswer(inv -> {
+                String email = inv.getArgument(0);
+                return email != null && !email.isEmpty() && email.contains("@");
+            });
             assertTrue(notificationService.isValidEmail("test@example.com"));
             assertTrue(notificationService.isValidEmail("user.name@domain.co.uk"));
             assertTrue(notificationService.isValidEmail("user+tag@example.org"));

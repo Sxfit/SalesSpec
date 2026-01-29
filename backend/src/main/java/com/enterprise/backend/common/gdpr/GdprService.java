@@ -36,8 +36,9 @@ public class GdprService {
     /**
      * 个人数据字段白名单 (需要脱敏的字段)
      */
+    /** 个人数据字段：可直接识别个人的字段（不含品牌名等业务标识） */
     private static final Set<String> PERSONAL_DATA_FIELDS = Set.of(
-            "name", "realName", "contactName", "brandName",
+            "name", "realName", "contactName",
             "phone", "contactPhone", "mobile", "telephone",
             "email", "contactEmail",
             "address", "contactAddress", "homeAddress",
@@ -62,7 +63,7 @@ public class GdprService {
                     .processedFields(String.join(",", processedFields))
                     .processedAt(LocalDateTime.now())
                     .operatorId(userContextHolder.getCurrentUserId())
-                    .operatorName(userContextHolder.getCurrentUserName())
+                    .operatorName(userContextHolder.getCurrentUsername())
                     .requestSource("SYSTEM")
                     .build();
 
@@ -182,7 +183,8 @@ public class GdprService {
         return Set.of(
                 "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
                 "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
-                "PL", "PT", "RO", "SK", "SI", "ES", "SE"
+                "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+                "GB"  // 英国(脱欧后仍适用 UK GDPR)
         ).contains(countryCode.toUpperCase());
     }
 

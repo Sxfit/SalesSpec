@@ -123,7 +123,7 @@ docker-compose up -d
 
 ### 5. 访问 API 文档
 
-启动成功后，访问: [http://localhost:8080/api/doc.html](http://localhost:8080/api/doc.html)
+启动成功后，访问: [http://localhost:8080/api/v1/doc.html](http://localhost:8080/api/v1/doc.html)
 
 ## 🎯 快速开发指南
 
@@ -300,7 +300,7 @@ jwt:
 
 ## 📝 API 文档
 
-项目集成 Knife4j，启动后访问：<http://localhost:8080/api/doc.html>
+项目集成 Knife4j，启动后访问：<http://localhost:8080/api/v1/doc.html>
 
 提供以下功能：
 
