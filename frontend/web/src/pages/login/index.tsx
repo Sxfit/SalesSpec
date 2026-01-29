@@ -13,8 +13,14 @@ function Login() {
     <CoGoPortalLogin
       title={pck.title}
       onLogin={(loginUser) => {
-        const { id, name, token } = loginUser;
-        setLoginUser({ id, name });
+        const { id, name, token, deptId, isManager } = loginUser as {
+          id: number | string;
+          name: string;
+          token: string;
+          deptId?: number;
+          isManager?: boolean;
+        };
+        setLoginUser({ id, name, deptId, isManager });
         setToken(token);
         toHome();
       }}

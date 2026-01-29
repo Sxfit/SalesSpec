@@ -50,6 +50,26 @@ export default [
         path: '/system/lead-pool',
       },
       {
+        code: 'ASSIGNMENT_RULES',
+        label: '自动分配规则',
+        path: '/system/assignment-rules',
+      },
+      {
+        code: 'TODOS',
+        label: '待办管理',
+        path: '/system/todos',
+      },
+      {
+        code: 'PERSONAL_LEADS',
+        label: '个人线索管理',
+        path: '/system/personal-leads',
+      },
+      {
+        code: 'CONVERT_TO_CUSTOMER',
+        label: '线索转客户',
+        path: '/system/convert-to-customer',
+      },
+      {
         code: 'ROLES',
         label: '角色管理',
         path: '/system/roles',

@@ -99,8 +99,44 @@ export const commonPagination: Partial<PaginationProps> = {
 export interface LoginUser {
   id: number | string;
   name: string;
-
+  /** 部门 ID，用于个人线索/转客户等接口 */
+  deptId?: number;
+  /** 是否为主管/管理员，用于数据行级权限 */
+  isManager?: boolean;
   [key: string]: any;
+}
+
+/**
+ * 接口请求所需的当前用户信息（个人线索、转客户等）
+ */
+export interface CurrentUserForApi {
+  userId: number;
+  userName: string;
+  deptId: number;
+  isManager: boolean;
+}
+
+/**
+ * 获取当前用户信息（供 API 使用）
+ * 未登录时返回兜底值，便于开发与未启用鉴权场景
+ */
+export function getCurrentUserForApi(): CurrentUserForApi {
+  const user = getLoginUser();
+  if (!user) {
+    return {
+      userId: 1,
+      userName: '当前用户',
+      deptId: 1,
+      isManager: false,
+    };
+  }
+  const id = typeof user.id === 'string' ? parseInt(user.id, 10) : Number(user.id);
+  return {
+    userId: Number.isNaN(id) ? 1 : id,
+    userName: user.name || '当前用户',
+    deptId: user.deptId ?? 1,
+    isManager: user.isManager ?? false,
+  };
 }
 
 /**
