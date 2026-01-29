@@ -2,6 +2,7 @@ export interface LeadEntity {
   id: number;
   leadNo: string;
   customerName: string;
+  brandCountry?: string;
   contactName?: string;
   contactPhone: string;
   contactEmail?: string;

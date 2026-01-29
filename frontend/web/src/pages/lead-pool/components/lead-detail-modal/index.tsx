@@ -6,8 +6,12 @@ import {
     Button,
     Descriptions,
     type DescriptionsProps,
+    Empty,
     Modal,
     type ModalProps,
+    Tabs,
+    type TabsProps,
+    Timeline,
 } from 'antd';
 import { useEffect, useState } from 'react';
 
@@ -24,6 +28,8 @@ function LeadDetailModal(props: LeadDetailModalProps) {
   const { record, close, ...others } = props;
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<LeadEntity | null>(null);
+  const [statusHistory, setStatusHistory] = useState<any[]>([]);
+  const [followUps, setFollowUps] = useState<any[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -32,6 +38,14 @@ function LeadDetailModal(props: LeadDetailModalProps) {
         setLoading,
       });
       setData(res.data || null);
+
+      // 查询状态变更历史
+      const statusRes = await ajax.get<any[]>(`/lead-pool/${record.id}/status-history`);
+      setStatusHistory(statusRes.data || []);
+
+      // 查询跟进记录
+      const followRes = await ajax.get<any[]>(`/lead-pool/${record.id}/follow-ups`);
+      setFollowUps(followRes.data || []);
     })();
   }, [record?.id]);
 
@@ -39,6 +53,7 @@ function LeadDetailModal(props: LeadDetailModalProps) {
     { label: '线索ID', children: data?.id ?? '-' },
     { label: '线索编号', children: data?.leadNo ?? '-' },
     { label: '客户/品牌名称', children: data?.customerName ?? '-' },
+    { label: '品牌国家/地区', children: data?.brandCountry ?? '-' },
     { label: '联系人姓名', children: data?.contactName ?? '-' },
     { label: '手机号', children: data?.contactPhone ?? '-' },
     { label: '邮箱', children: data?.contactEmail ?? '-' },
@@ -77,6 +92,46 @@ function LeadDetailModal(props: LeadDetailModalProps) {
     },
   ];
 
+  const tabs: TabsProps['items'] = [
+    {
+      key: 'info',
+      label: '线索信息',
+      children: (
+        <Descriptions bordered size="small" column={2} items={items} />
+      ),
+    },
+    {
+      key: 'history',
+      label: '修改记录',
+      children: statusHistory.length ? (
+        <Timeline
+          items={statusHistory.map((item) => ({
+            children: `${item.createTime || ''} ${item.operatorName || ''} ${
+              item.oldStatus || '-'
+            } → ${item.newStatus || '-'}${item.changeReason ? `（${item.changeReason}）` : ''}`,
+          }))}
+        />
+      ) : (
+        <Empty description="暂无修改记录" />
+      ),
+    },
+    {
+      key: 'follow',
+      label: '跟进记录',
+      children: followUps.length ? (
+        <Timeline
+          items={followUps.map((item) => ({
+            children: `${item.followDate || ''} ${item.followerName || ''} ${
+              item.followType || ''
+            } - ${item.followResult || ''}`,
+          }))}
+        />
+      ) : (
+        <Empty description="暂无跟进记录" />
+      ),
+    },
+  ];
+
   return (
     <Modal
       width={900}
@@ -87,7 +142,7 @@ function LeadDetailModal(props: LeadDetailModalProps) {
       {...others}
     >
       <Content loading={loading}>
-        <Descriptions bordered size="small" column={2} items={items} />
+        <Tabs items={tabs} />
       </Content>
     </Modal>
   );

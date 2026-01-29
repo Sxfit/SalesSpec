@@ -219,7 +219,7 @@ docker run -p 8080:8080 enterprise-backend:1.0.0
 
 所有接口统一返回 `Result<T>` 格式：
 
-```java
+```json
 {
   "code": 200,
   "message": "操作成功",

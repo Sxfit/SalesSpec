@@ -30,6 +30,7 @@ function LeadEditModal(props: LeadEditModalProps) {
     const payload = {
       leadNo: values.leadNo,
       customerName: values.customerName,
+      brandCountry: values.brandCountry,
       contactName: values.contactName,
       contactPhone: values.contactPhone,
       contactEmail: values.contactEmail,
@@ -122,6 +123,15 @@ function LeadEditModal(props: LeadEditModalProps) {
             <Col span={12}>
               <FormItem
                 type="input"
+                label="品牌国家/地区"
+                name="brandCountry"
+                maxLength={50}
+                required
+              />
+            </Col>
+            <Col span={12}>
+              <FormItem
+                type="input"
                 label="联系人姓名"
                 name="contactName"
                 maxLength={100}
@@ -134,6 +144,12 @@ function LeadEditModal(props: LeadEditModalProps) {
                 name="contactPhone"
                 maxLength={20}
                 required
+                rules={[
+                  {
+                    pattern: /^\+?[1-9]\d{5,19}$/,
+                    message: '电话格式错误',
+                  },
+                ]}
               />
             </Col>
             <Col span={12}>
@@ -142,6 +158,12 @@ function LeadEditModal(props: LeadEditModalProps) {
                 label="邮箱"
                 name="contactEmail"
                 maxLength={100}
+                rules={[
+                  {
+                    type: 'email',
+                    message: '邮箱格式错误',
+                  },
+                ]}
               />
             </Col>
             <Col span={12}>

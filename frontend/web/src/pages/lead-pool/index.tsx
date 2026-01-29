@@ -23,7 +23,17 @@ import {
 } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
 import type { TableProps, UploadProps } from 'antd';
-import { Button, Card, Form, Space, Tag, Upload, message } from 'antd';
+import {
+    Button,
+    Card,
+    Form,
+    Input,
+    Modal,
+    Space,
+    Tag,
+    Upload,
+    message,
+} from 'antd';
 import type { Key } from 'react';
 import { useEffect, useState } from 'react';
 import { leadDetailModal, leadEditModal } from './components';
@@ -49,10 +59,15 @@ function LeadPool() {
   const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
   const [form] = Form.useForm();
 
-  // 简单统计卡片数据（先用当前页数据近似，后续可改为后端聚合接口）
-  const todayNewCount = 0;
-  const totalCount = total;
-  const unassignedCount = 0;
+  // 手动分配弹窗
+  const [assignVisible, setAssignVisible] = useState(false);
+  const [assignLoading, setAssignLoading] = useState(false);
+  const [assignForm] = Form.useForm();
+
+  // 统计卡片数据
+  const [todayNewCount, setTodayNewCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [unassignedCount, setUnassignedCount] = useState(0);
 
   const columns: TableProps<LeadEntity>['columns'] = [
     {
@@ -64,6 +79,11 @@ function LeadPool() {
       title: '客户/品牌名称',
       dataIndex: 'customerName',
       width: 200,
+    },
+    {
+      title: '品牌国家/地区',
+      dataIndex: 'brandCountry',
+      width: 160,
     },
     {
       title: '联系人姓名',
@@ -151,6 +171,7 @@ function LeadPool() {
 
       const params: Record<string, any> = {
         customerName: values.customerName || undefined,
+        brandCountry: values.brandCountry || undefined,
         contactPhone: values.contactPhone || undefined,
         leadSource: values.leadSource || undefined,
         leadStatus: values.leadStatus || undefined,
@@ -192,6 +213,26 @@ function LeadPool() {
     await handleSearch();
   });
 
+  const handleAssignSubmit = useFunction(async () => {
+    if (!selectedRowKeys.length) {
+      message.warning('请先选择要分配的线索');
+      return;
+    }
+    const values = await assignForm.validateFields();
+    const { ownerId, ownerName } = values || {};
+    const url = `/lead-pool/assign?ownerId=${encodeURIComponent(
+      ownerId,
+    )}&ownerName=${encodeURIComponent(ownerName)}`;
+    await ajax.post(url, selectedRowKeys, {
+      setLoading: setAssignLoading,
+      successTip: '分配成功！',
+    });
+    setAssignVisible(false);
+    setSelectedRowKeys([]);
+    assignForm.resetFields();
+    await handleSearch();
+  });
+
   const handleImportBeforeUpload: UploadProps['beforeUpload'] = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -215,6 +256,7 @@ function LeadPool() {
 
     const params = new URLSearchParams();
     if (values.customerName) params.append('customerName', values.customerName);
+      if (values.brandCountry) params.append('brandCountry', values.brandCountry);
     if (values.contactPhone) params.append('contactPhone', values.contactPhone);
     if (values.leadSource) params.append('leadSource', values.leadSource);
     if (values.leadStatus) params.append('leadStatus', values.leadStatus);
@@ -241,6 +283,20 @@ function LeadPool() {
   useEffect(() => {
     (async () => {
       await handleSearch();
+      // 加载统计卡片数据
+      const res = await ajax.get<{
+        todayNewCount: number;
+        totalCount: number;
+        unassignedCount: number;
+      }>('/lead-pool/statistics');
+      const stats = res.data || {
+        todayNewCount: 0,
+        totalCount: 0,
+        unassignedCount: 0,
+      };
+      setTodayNewCount(stats.todayNewCount || 0);
+      setTotalCount(stats.totalCount || 0);
+      setUnassignedCount(stats.unassignedCount || 0);
     })();
   }, []);
 
@@ -273,6 +329,12 @@ function LeadPool() {
             label="品牌/客户名称"
             name="customerName"
             placeholder="支持模糊匹配"
+          />
+          <FormItem
+            type="input"
+            label="品牌国家/地区"
+            name="brandCountry"
+            placeholder="如 CN/US/SG 或国家名称"
           />
           <FormItem
             type="input"
@@ -322,6 +384,12 @@ function LeadPool() {
               disabled={!selectedRowKeys?.length}
               onClick={() => handleBatchDelete()}
             />
+            <Button
+              disabled={!selectedRowKeys?.length}
+              onClick={() => setAssignVisible(true)}
+            >
+              分配
+            </Button>
           </Space>
         </AutoGrid>
       </Form>
@@ -346,6 +414,43 @@ function LeadPool() {
         }}
         scroll={{ x: 1300 }}
       />
+
+      <Modal
+        open={assignVisible}
+        title="分配线索给销售人员"
+        confirmLoading={assignLoading}
+        onOk={handleAssignSubmit}
+        onCancel={() => {
+          if (!assignLoading) {
+            setAssignVisible(false);
+            assignForm.resetFields();
+          }
+        }}
+        destroyOnClose
+      >
+        <Form
+          form={assignForm}
+          layout="vertical"
+          initialValues={{ ownerId: undefined, ownerName: undefined }}
+        >
+          <FormItem
+            type={undefined}
+            label="销售人员ID"
+            name="ownerId"
+            rules={[{ required: true, message: '请输入销售人员ID' }]}
+          >
+            <Input placeholder="请输入销售人员ID(示例: 员工编号或用户ID)" />
+          </FormItem>
+          <FormItem
+            type={undefined}
+            label="销售人员姓名"
+            name="ownerName"
+            rules={[{ required: true, message: '请输入销售人员姓名' }]}
+          >
+            <Input placeholder="请输入销售人员姓名" />
+          </FormItem>
+        </Form>
+      </Modal>
     </PageContent>
   );
 }

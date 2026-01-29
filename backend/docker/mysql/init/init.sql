@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS `crm_lead` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `lead_no` varchar(50) NOT NULL COMMENT '线索编号',
   `customer_name` varchar(200) NOT NULL COMMENT '客户名称',
+  `brand_country` varchar(50) DEFAULT NULL COMMENT '品牌国家/地区(如CN/US/SG等国家代码或名称)',
   `contact_name` varchar(100) DEFAULT NULL COMMENT '联系人姓名',
   `contact_phone` varchar(20) NOT NULL COMMENT '联系电话',
   `contact_email` varchar(100) DEFAULT NULL COMMENT '联系邮箱',
@@ -114,6 +115,7 @@ CREATE TABLE IF NOT EXISTS `crm_lead` (
   `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除(0=未删除, 1=已删除)',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_lead_no` (`lead_no`),
+  UNIQUE KEY `uk_customer_brand_country` (`customer_name`, `brand_country`),
   KEY `idx_customer_name` (`customer_name`),
   KEY `idx_contact_phone` (`contact_phone`),
   KEY `idx_owner_id` (`owner_id`),
@@ -516,6 +518,35 @@ CREATE TABLE IF NOT EXISTS `crm_lead_source` (
   KEY `idx_lead_source_enabled` (`enabled`),
   KEY `idx_lead_source_update_time` (`update_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='线索来源表';
+
+-- =============================================
+-- 13. 自动分配规则表(简化版,后续可按规格扩展字段)
+-- =============================================
+
+CREATE TABLE IF NOT EXISTS `crm_assignment_rule` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID/规则ID',
+  `rule_name` varchar(80) NOT NULL COMMENT '规则名称(不超过40中文或80英文字符)',
+  `business_line` varchar(50) DEFAULT 'ALL' COMMENT '业务线(CHANNEL=渠道, DIRECT=直营, ALL=通用)',
+  `assign_strategy` varchar(32) NOT NULL COMMENT '分配方式(RANDOM=随机平均, SEQUENCE=顺序平均, WEIGHTED=自定义比例)',
+  `lead_source_codes` varchar(500) DEFAULT NULL COMMENT '适用线索来源编码列表(逗号分隔,与线索来源表对齐)',
+  `target_owner_ids` varchar(1000) DEFAULT NULL COMMENT '目标员工ID列表(逗号分隔)',
+  `target_owner_names` varchar(1000) DEFAULT NULL COMMENT '目标员工姓名列表(逗号分隔,与ID顺序对应)',
+  `target_weights` varchar(1000) DEFAULT NULL COMMENT '自定义比例权重列表(逗号分隔,与ID顺序对应)',
+  `recycle_mode` varchar(32) DEFAULT 'NONE' COMMENT '回收规则(NONE=不回收, SINGLE=单次回收)',
+  `recycle_timeout_hours` int DEFAULT NULL COMMENT '回收超时时间(单位:小时,如7天=168小时)',
+  `enabled` tinyint NOT NULL DEFAULT '1' COMMENT '分配规则启用状态(0=停用, 1=启用)',
+  `recycle_enabled` tinyint NOT NULL DEFAULT '0' COMMENT '回收规则启用状态(0=停用, 1=启用)',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `create_by` bigint DEFAULT NULL COMMENT '创建人',
+  `update_by` bigint DEFAULT NULL COMMENT '更新人',
+  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除(0=未删除, 1=已删除)',
+  PRIMARY KEY (`id`),
+  KEY `idx_assignment_rule_name` (`rule_name`),
+  KEY `idx_assignment_rule_enabled` (`enabled`),
+  KEY `idx_assignment_rule_update_time` (`update_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自动分配规则表';
 
 -- =============================================
 -- 创建视图便于查询

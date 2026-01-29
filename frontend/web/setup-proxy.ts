@@ -2,9 +2,9 @@ import type { ProxyOptions } from 'vite';
 
 const proxy: Record<string, string | ProxyOptions> = {
   '/api/': {
-    target: 'http://localhost:30303',
+    target: 'http://localhost:8080',
     changeOrigin: true,
-    rewrite: (path: string) => path.replace(/^\/api/, ''),
+    // rewrite: (path: string) => path.replace(/^\/api/, ''),
   },
 };
 

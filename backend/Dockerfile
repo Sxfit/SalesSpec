@@ -14,7 +14,9 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # 第二阶段：运行阶段
-FROM eclipse-temurin:17-jre-alpine
+# 说明: alpine 变体在部分平台(如 Apple Silicon)上不存在对应架构镜像,
+# 容易出现 "no match for platform in manifest" 错误,改用多架构支持的基础镜像。
+FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 

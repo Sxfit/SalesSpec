@@ -44,6 +44,15 @@ public class Lead extends BaseEntity {
     private String customerName;
 
     /**
+     * 品牌国家/地区
+     */
+    @NotBlank(message = "品牌国家/地区不能为空")
+    @Size(max = 50, message = "品牌国家/地区长度不能超过50个字符")
+    @TableField("brand_country")
+    @Schema(description = "品牌国家/地区(如CN/US/SG等国家代码或名称)")
+    private String brandCountry;
+
+    /**
      * 联系人姓名
      */
     @Size(max = 100, message = "联系人姓名长度不能超过100个字符")
@@ -104,6 +113,7 @@ public class Lead extends BaseEntity {
     /**
      * 线索来源
      */
+    @NotBlank(message = "线索来源不能为空")
     @Size(max = 50, message = "线索来源长度不能超过50个字符")
     @TableField("lead_source")
     @Schema(description = "线索来源")
@@ -116,6 +126,20 @@ public class Lead extends BaseEntity {
     @TableField("lead_status")
     @Schema(description = "线索状态")
     private String leadStatus;
+
+    /**
+     * 负责人ID
+     */
+    @TableField("owner_id")
+    @Schema(description = "负责人ID")
+    private Long ownerId;
+
+    /**
+     * 负责人姓名
+     */
+    @TableField("owner_name")
+    @Schema(description = "负责人姓名")
+    private String ownerName;
 
     /**
      * 需求描述
