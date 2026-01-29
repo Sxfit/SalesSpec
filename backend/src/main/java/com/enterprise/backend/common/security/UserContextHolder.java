@@ -192,4 +192,47 @@ public class UserContextHolder {
         // TODO: 从用户配置中获取语言
         return "zh_CN";
     }
+
+    /**
+     * 获取当前用户所属国家代码
+     *
+     * @return 国家代码,默认 CN
+     */
+    public String getCountryCode() {
+        User user = getCurrentUser();
+        if (user == null) {
+            return "CN";
+        }
+        // TODO: 从用户配置中获取国家
+        return "CN";
+    }
+
+    /**
+     * 获取当前用户可访问的国家列表
+     *
+     * @return 可访问的国家代码集合,null 表示所有国家
+     */
+    public Set<String> getAllowedCountries() {
+        if (isAdmin()) {
+            return null; // 管理员可访问所有国家
+        }
+        // TODO: 从用户数据权限配置中获取可访问国家列表
+        // 默认只能访问本国
+        Set<String> countries = new java.util.HashSet<>();
+        countries.add(getCountryCode());
+        return countries;
+    }
+
+    /**
+     * 获取当前用户部门名称
+     *
+     * @return 部门名称
+     */
+    public String getCurrentUserDeptName() {
+        User user = getCurrentUser();
+        if (user == null || user.getDepartment() == null) {
+            return null;
+        }
+        return user.getDepartment().getName();
+    }
 }
