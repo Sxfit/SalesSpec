@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 通知结果
@@ -54,6 +56,16 @@ public class NotificationResult {
     private String recipientEmail;
 
     /**
+     * 发送渠道列表
+     */
+    private List<String> channels;
+
+    /**
+     * 各渠道发送结果
+     */
+    private Map<String, Object> channelResults;
+
+    /**
      * 发送时间
      */
     private LocalDateTime sentAt;
@@ -88,6 +100,29 @@ public class NotificationResult {
     }
 
     /**
+     * 创建成功的结果(多渠道)
+     */
+    public static NotificationResult success(String notificationId, String type,
+                                              String title, String content,
+                                              Long recipientId, String recipientEmail,
+                                              List<String> channels,
+                                              Map<String, Object> channelResults) {
+        return NotificationResult.builder()
+                .success(true)
+                .notificationId(notificationId)
+                .type(type)
+                .title(title)
+                .content(content)
+                .recipientId(recipientId)
+                .recipientEmail(recipientEmail)
+                .channels(channels)
+                .channelResults(channelResults)
+                .sentAt(LocalDateTime.now())
+                .retryCount(0)
+                .build();
+    }
+
+    /**
      * 创建失败的结果
      */
     public static NotificationResult fail(String type, String errorMessage) {
@@ -95,6 +130,22 @@ public class NotificationResult {
                 .success(false)
                 .type(type)
                 .errorMessage(errorMessage)
+                .retryCount(0)
+                .build();
+    }
+
+    /**
+     * 创建失败的结果(多渠道)
+     */
+    public static NotificationResult fail(String type, String errorMessage,
+                                          List<String> channels,
+                                          Map<String, Object> channelResults) {
+        return NotificationResult.builder()
+                .success(false)
+                .type(type)
+                .errorMessage(errorMessage)
+                .channels(channels)
+                .channelResults(channelResults)
                 .retryCount(0)
                 .build();
     }

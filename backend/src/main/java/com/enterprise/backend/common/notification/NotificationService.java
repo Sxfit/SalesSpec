@@ -4,6 +4,8 @@ import com.enterprise.backend.common.exception.BusinessException;
 import com.enterprise.backend.common.i18n.I18nMessageService;
 import com.enterprise.backend.common.notification.dto.NotificationContext;
 import com.enterprise.backend.common.notification.dto.NotificationResult;
+import com.enterprise.backend.common.notification.service.EmailService;
+import com.enterprise.backend.common.notification.service.WorkWechatService;
 import com.enterprise.backend.common.security.UserContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 多语言通知服务
@@ -26,6 +29,8 @@ import java.util.*;
 public class NotificationService {
 
     private final NotificationTemplateService templateService;
+    private final EmailService emailService;
+    private final WorkWechatService workWechatService;
     private final I18nMessageService messageService;
     private final UserContextHolder userContextHolder;
 
@@ -44,7 +49,16 @@ public class NotificationService {
         String title = templateService.renderTitle(type, locale);
         String content = templateService.render(type, context, locale);
 
-        return sendNotification(type, title, content, context, locale);
+        return sendNotification(
+                type,
+                title,
+                content,
+                context.getRecipientId(),
+                context.getRecipientEmail(),
+                context.getWorkWechatUserId(),
+                context.getDetailUrl(),
+                locale
+        );
     }
 
     /**
@@ -62,7 +76,16 @@ public class NotificationService {
         String title = templateService.renderTitle(type, locale);
         String content = templateService.render(type, context, locale);
 
-        return sendNotification(type, title, content, context, locale);
+        return sendNotification(
+                type,
+                title,
+                content,
+                context.getRecipientId(),
+                context.getRecipientEmail(),
+                context.getWorkWechatUserId(),
+                context.getDetailUrl(),
+                locale
+        );
     }
 
     /**
@@ -80,7 +103,16 @@ public class NotificationService {
         String title = templateService.renderTitle(type, locale);
         String content = templateService.render(type, context, locale);
 
-        return sendNotification(type, title, content, context, locale);
+        return sendNotification(
+                type,
+                title,
+                content,
+                context.getRecipientId(),
+                context.getRecipientEmail(),
+                context.getWorkWechatUserId(),
+                context.getDetailUrl(),
+                locale
+        );
     }
 
     /**
@@ -98,7 +130,16 @@ public class NotificationService {
         String title = templateService.renderTitle(type, locale);
         String content = templateService.render(type, context, locale);
 
-        return sendNotification(type, title, content, context, locale);
+        return sendNotification(
+                type,
+                title,
+                content,
+                context.getRecipientId(),
+                context.getRecipientEmail(),
+                context.getWorkWechatUserId(),
+                context.getDetailUrl(),
+                locale
+        );
     }
 
     /**
@@ -116,7 +157,119 @@ public class NotificationService {
         String title = templateService.renderTitle(type, locale);
         String content = templateService.render(type, context, locale);
 
-        return sendNotification(type, title, content, context, locale);
+        return sendNotification(
+                type,
+                title,
+                content,
+                context.getRecipientId(),
+                context.getRecipientEmail(),
+                context.getWorkWechatUserId(),
+                context.getDetailUrl(),
+                locale
+        );
+    }
+
+    /**
+     * 发送分配失败通知
+     *
+     * @param context 通知上下文
+     * @param locale  语言环境
+     * @return 通知结果
+     */
+    public NotificationResult sendAssignmentFailedNotification(NotificationContext context, Locale locale) {
+        log.info("发送分配失败通知: brand={}", context.getBrandName());
+
+        String type = NotificationType.ASSIGNMENT_FAILED;
+        String title = templateService.renderTitle(type, locale);
+        String content = templateService.render(type, context, locale);
+
+        return sendNotification(
+                type,
+                title,
+                content,
+                context.getRecipientId(),
+                context.getRecipientEmail(),
+                context.getWorkWechatUserId(),
+                context.getDetailUrl(),
+                locale
+        );
+    }
+
+    /**
+     * 发送通知(内部方法)
+     */
+    private NotificationResult sendNotification(String type, String title, String content,
+                                                String recipientId, String recipientEmail,
+                                                String workWechatUserId, String detailUrl,
+                                                Locale locale) {
+        String notificationId = UUID.randomUUID().toString();
+        List<String> channels = new ArrayList<>();
+        Map<String, Object> channelResults = new HashMap<>();
+
+        try {
+            // 1. 发送邮件通知
+            if (recipientEmail != null && !recipientEmail.isEmpty() && isValidEmail(recipientEmail)) {
+                try {
+                    emailService.sendHtmlEmail(recipientEmail, title, formatHtmlEmail(title, content, detailUrl, locale), locale);
+                    channels.add("email");
+                    channelResults.put("email", true);
+                } catch (Exception e) {
+                    log.error("邮件发送失败", e);
+                    channels.add("email");
+                    channelResults.put("email", false);
+                    channelResults.put("email_error", e.getMessage());
+                }
+            }
+
+            // 2. 发送企业微信通知
+            if (workWechatUserId != null && !workWechatUserId.isEmpty()) {
+                try {
+                    if (detailUrl != null && !detailUrl.isEmpty()) {
+                        workWechatService.sendTextCardMessage(
+                                Collections.singletonList(workWechatUserId),
+                                title,
+                                content,
+                                detailUrl,
+                                locale
+                        );
+                    } else {
+                        workWechatService.sendTextMessage(
+                                Collections.singletonList(workWechatUserId),
+                                title + "\n" + content,
+                                locale
+                        );
+                    }
+                    channels.add("workwechat");
+                    channelResults.put("workwechat", true);
+                } catch (Exception e) {
+                    log.error("企业微信发送失败", e);
+                    channels.add("workwechat");
+                    channelResults.put("workwechat", false);
+                    channelResults.put("workwechat_error", e.getMessage());
+                }
+            }
+
+            boolean success = !channels.isEmpty() && channelResults.values().stream()
+                    .anyMatch(v -> v instanceof Boolean && (Boolean) v);
+
+            log.info("通知处理完成: id={}, type={}, channels={}, success={}",
+                    notificationId, type, channels, success);
+
+            return NotificationResult.success(
+                    notificationId,
+                    type,
+                    title,
+                    content,
+                    recipientId,
+                    recipientEmail,
+                    channels,
+                    channelResults
+            );
+
+        } catch (Exception e) {
+            log.error("通知发送异常: id={}, type={}", notificationId, type, e);
+            return NotificationResult.fail(type, e.getMessage(), channels, channelResults);
+        }
     }
 
     /**
@@ -128,7 +281,7 @@ public class NotificationService {
      * @return 发送结果列表
      */
     public List<NotificationResult> sendBatchNotification(List<NotificationContext> contexts,
-                                                           String type, Locale locale) {
+                                                          String type, Locale locale) {
         log.info("批量发送通知: count={}, type={}", contexts.size(), type);
 
         List<NotificationResult> results = new ArrayList<>();
@@ -136,7 +289,17 @@ public class NotificationService {
             try {
                 String title = templateService.renderTitle(type, locale);
                 String content = templateService.render(type, context, locale);
-                results.add(sendNotification(type, title, content, context, locale));
+
+                results.add(sendNotification(
+                        type,
+                        title,
+                        content,
+                        context.getRecipientId(),
+                        context.getRecipientEmail(),
+                        context.getWorkWechatUserId(),
+                        context.getDetailUrl(),
+                        locale
+                ));
             } catch (Exception e) {
                 log.error("批量发送通知失败", e);
                 results.add(NotificationResult.fail(type, e.getMessage()));
@@ -147,57 +310,32 @@ public class NotificationService {
     }
 
     /**
-     * 发送通知(内部方法)
+     * 批量发送线索分配通知
+     *
+     * @param contexts 通知上下文列表
+     * @param locale   语言环境
+     * @return 发送结果列表
      */
-    private NotificationResult sendNotification(String type, String title, String content,
-                                                  NotificationContext context, Locale locale) {
-        String notificationId = UUID.randomUUID().toString();
+    public List<NotificationResult> sendBatchLeadAssignedNotification(List<NotificationContext> contexts, Locale locale) {
+        log.info("批量发送线索分配通知: count={}", contexts.size());
 
-        try {
-            // TODO: 实际发送通知(邮件/企微)
-            // 这里先模拟发送过程
-
-            // 1. 发送邮件通知
-            if (context.getRecipientEmail() != null && !context.getRecipientEmail().isEmpty()) {
-                sendEmailNotification(context.getRecipientEmail(), title, content, locale);
-            }
-
-            // 2. 发送企业微信通知
-            if (context.getWorkWechatUserId() != null && !context.getWorkWechatUserId().isEmpty()) {
-                sendWorkWechatNotification(context.getWorkWechatUserId(), title, content);
-            }
-
-            log.info("通知发送成功: id={}, type={}", notificationId, type);
-
-            return NotificationResult.success(
-                    notificationId,
-                    type,
-                    title,
-                    content,
-                    context.getRecipientId(),
-                    context.getRecipientEmail()
-            );
-
-        } catch (Exception e) {
-            log.error("通知发送失败: id={}, type={}", notificationId, type, e);
-            return NotificationResult.fail(type, e.getMessage());
+        List<NotificationResult> results = new ArrayList<>();
+        for (NotificationContext context : contexts) {
+            results.add(sendLeadAssignedNotification(context, locale));
         }
+
+        // 汇总结果
+        long successCount = results.stream().filter(r -> r.isSuccess()).count();
+        log.info("批量发送线索分配通知完成: total={}, success={}", contexts.size(), successCount);
+
+        return results;
     }
 
     /**
-     * 发送邮件通知
+     * 验证邮箱格式
      */
-    private void sendEmailNotification(String email, String title, String content, Locale locale) {
-        log.info("发送邮件通知: email={}, title={}", email, title);
-        // TODO: 集成邮件服务发送邮件
-    }
-
-    /**
-     * 发送企业微信通知
-     */
-    private void sendWorkWechatNotification(String userId, String title, String content) {
-        log.info("发送企微通知: userId={}, title={}", userId, title);
-        // TODO: 集成企业微信 API 发送通知
+    public boolean isValidEmail(String email) {
+        return emailService.isValidEmail(email);
     }
 
     /**
@@ -241,5 +379,48 @@ public class NotificationService {
         }
         return dateTime.atZone(getUserTimezone())
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+    }
+
+    /**
+     * 格式化HTML邮件内容
+     */
+    private String formatHtmlEmail(String title, String content, String detailUrl, Locale locale) {
+        StringBuilder html = new StringBuilder();
+        html.append("<!DOCTYPE html>");
+        html.append("<html lang=\"").append(locale.getLanguage()).append("\">");
+        html.append("<head>");
+        html.append("<meta charset=\"UTF-8\">");
+        html.append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
+        html.append("<title>").append(title).append("</title>");
+        html.append("<style>");
+        html.append("body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }");
+        html.append(".container { background: #f9f9f9; border-radius: 8px; padding: 24px; }");
+        html.append(".header { background: #1890ff; color: white; padding: 16px 24px; margin: -24px -24px 24px -24px; border-radius: 8px 8px 0 0; }");
+        html.append(".title { margin: 0; font-size: 18px; }");
+        html.append(".content { background: white; padding: 16px; border-radius: 4px; margin-bottom: 16px; }");
+        html.append(".button { display: inline-block; background: #1890ff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin-top: 16px; }");
+        html.append(".footer { text-align: center; color: #999; font-size: 12px; margin-top: 24px; }");
+        html.append("</style>");
+        html.append("</head>");
+        html.append("<body>");
+        html.append("<div class=\"container\">");
+        html.append("<div class=\"header\">");
+        html.append("<h1 class=\"title\">").append(title).append("</h1>");
+        html.append("</div>");
+        html.append("<div class=\"content\">");
+        html.append("<p>").append(content.replace("\n", "</p><p>")).append("</p>");
+        if (detailUrl != null && !detailUrl.isEmpty()) {
+            html.append("<a href=\"").append(detailUrl).append("\" class=\"button\">");
+            html.append(messageService.getMessage("notification.view.details", locale));
+            html.append("</a>");
+        }
+        html.append("</div>");
+        html.append("<div class=\"footer\">");
+        html.append("<p>").append(messageService.getMessage("email.footer.auto", locale)).append("</p>");
+        html.append("</div>");
+        html.append("</div>");
+        html.append("</body>");
+        html.append("</html>");
+        return html.toString();
     }
 }

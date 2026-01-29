@@ -106,6 +106,11 @@ public class NotificationContext {
     private String workWechatUserId;
 
     /**
+     * 详情页链接
+     */
+    private String detailUrl;
+
+    /**
      * 额外参数
      */
     private java.util.Map<String, Object> extraParams;

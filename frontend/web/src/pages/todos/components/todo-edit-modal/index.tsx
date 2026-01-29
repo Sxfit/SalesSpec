@@ -1,5 +1,6 @@
 import { ajax } from '@/api';
 import { config } from '@/config-hoc';
+import { getCurrentUserForApi } from '@/commons';
 import type { TodoEntity } from '@/pages/todos/types';
 import { Content, FormItem } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
@@ -28,6 +29,7 @@ function TodoEditModal(props: TodoEditModalProps) {
   const handleSubmit = useFunction(async (values: any) => {
     if (loading) return;
 
+    const currentUser = getCurrentUserForApi();
     const payload: Partial<TodoEntity> = {
       todoContent: values.todoContent,
       brandName: values.brandName,
@@ -50,8 +52,8 @@ function TodoEditModal(props: TodoEditModalProps) {
       participantNames: values.participantNames
         ? values.participantNames.join(',')
         : undefined,
-      belongEmployeeId: values.belongEmployeeId || 1, // TODO: 从登录用户获取
-      belongEmployeeName: values.belongEmployeeName || '当前用户', // TODO: 从登录用户获取
+      belongEmployeeId: isEdit ? values.belongEmployeeId : currentUser.userId,
+      belongEmployeeName: isEdit ? values.belongEmployeeName : currentUser.userName,
     };
 
     if (isEdit) {
