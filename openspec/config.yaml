@@ -1,0 +1,82 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+context: |
+  语言与沟通：
+  - 主要使用中文撰写说明、文档和评审意见
+  - 面向企业内部技术团队和业务团队，文字需要清晰、准确、避免缩写黑话
+
+  技术栈：
+  - 后端：
+    - Java 17（或 21 LTS）
+    - Spring Boot 3.2.x
+    - MyBatis-Plus 3.5.x + Druid 连接池
+    - MySQL 8.0 作为主数据库
+    - Redis 7.x 作为缓存
+    - 统一响应格式：{"code": number, "data": any, "message": string}
+  - Web 前端：
+    - React 19.2 + TypeScript 5.9
+    - Vite 7 作为构建工具
+    - Ant Design 6（定制主题）
+    - React Router 7，配置化路由（~pages-config 插件）
+    - i18next 国际化、多环境配置（DEV/TEST/PROD/PREVIEW/RC）
+    - 包管理使用 pnpm
+  - 移动 App（客户端）：
+    - React Native 0.83（非 Expo）
+    - TypeScript 严格模式，`@/*` 别名指向 `src/*`
+    - 包管理使用 yarn，Android/iOS 双平台
+
+  领域与业务背景：
+  - 企业级 CRM / 销售系统，典型场景包括线索、客户、机会、合同等全链路管理
+  - 需要支持 Web 管理后台 + 移动端业务人员使用场景
+  - 关注：销售漏斗、业绩看板、团队协作和审批流等
+  - 对外接口以 B2B 为主，需要考虑多租户、权限控制、审计日志
+
+  工程与架构约定：
+  - 后端：
+    - 分层架构：controller → service → repository / mapper → domain / entity
+    - 包命名使用反转域名 + 业务子域，如：`com.company.crm.customer`
+    - DTO 与 Entity 分离，禁止直接对外暴露 Entity
+    - 统一全局异常处理（@ControllerAdvice），所有异常落到统一响应体
+    - 使用数据库迁移工具（Flyway 或 Liquibase）管理表结构变更
+  - Web 前端：
+    - 采用函数式组件 + Hooks，禁止新增 class 组件
+    - 页面通过配置化路由声明权限（auth）、布局（layout）、菜单（menu）等
+    - 状态管理、接口调用、权限控制等逻辑封装在 hooks / service 层，页面组件尽量保持展示层
+    - 所有新代码必须通过 ESLint + Prettier 检查，TypeScript 开启严格模式
+  - 移动 App：
+    - 统一从 `src` 目录入口组织业务模块，采用 feature-based 目录结构（如 customer, lead, dashboard）
+    - 网络请求、缓存、路由导航统一封装，避免页面直接操作底层库
+
+  工程实践与风格指南：
+  - 代码风格：
+    - Java 使用 Google Java Format
+    - 前端和 App 使用 ESLint + Prettier，统一 import 顺序与行宽
+  - Git 提交：
+    - 推荐使用 Conventional Commits（feat/fix/docs/chore/refactor/test 等）
+    - 提交信息要描述「为什么」和「做了什么」，避免只写 “update” / “fix”
+  - 测试：
+    - 后端：对核心领域逻辑编写单元测试和集成测试（尤其是复杂查询、计算、状态变更）
+    - Web/App：至少对关键业务流程和通用组件补充单测或 e2e 测试
+  - 性能与安全：
+    - 后端接口默认分页，避免一次性全量返回
+    - 权限控制前后端都要校验，敏感操作写入审计日志
+    - 对外 API 必须有速率限制和基础防护（如登录、防刷机制等）
+
+# Per-artifact rules (optional)
+rules:
+  proposal:
+    - 使用中文撰写，面向技术 + 业务双读者，结构清晰
+    - 必须包含「背景 / 问题」「目标」「方案」「风险与权衡」「非目标（Non-goals）」五个部分
+    - 控制在 800~1500 字内，聚焦当前变更，不写实现细节级别的代码描述
+  tasks:
+    - 将任务拆分为单个 1~2 小时可完成的颗粒度
+    - 每个任务要明确「输入」「输出」「验收标准」和「影响范围」
+    - 对涉及后端 + Web + App 的跨端改动，明确三个端分别需要的工作
+  backend-spec:
+    - 说明接口时必须包含：URL、HTTP 方法、请求体/响应体结构、业务错误码、权限要求
+    - 标注数据库表和字段变更，并给出迁移策略（含回滚思路）
+  frontend-spec:
+    - 说明页面改动时必须包含：入口路径、路由配置、权限要求、交互流程（含空态和异常态）
+    - 对复杂交互附上简单的状态流转说明（或文字版时序描述）

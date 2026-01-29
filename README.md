@@ -2,158 +2,113 @@
 
 规范驱动开发的餐饮SaaS CRM系统
 
-## 项目结构
+## 项目概述
 
-本项目采用 Monorepo 结构,前后端代码分离:
+**项目名称**：云帆 CRM 系统  
+**项目类型**：餐饮 SaaS 的 CRM 系统  
+**主要功能**：销售线索管理、客户管理、销售流程管理等
 
-```
-SalesSpec/
-├── backend/                 # 后端 Spring Boot 项目
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/       # Java 源码
-│   │   │   └── resources/  # 配置文件
-│   │   └── test/           # 测试代码
-│   └── pom.xml             # Maven 依赖配置
-├── frontend/               # 前端 React Native 项目
-│   ├── src/
-│   │   ├── components/     # 通用组件
-│   │   ├── screens/        # 页面组件
-│   │   ├── services/       # API 服务
-│   │   ├── store/          # Jotai 状态管理
-│   │   ├── types/          # TypeScript 类型定义
-│   │   ├── utils/          # 工具函数
-│   │   └── i18n/           # 国际化配置
-│   └── package.json        # NPM 依赖配置
-└── openspec/               # OpenSpec 规格文档
-    ├── changes/            # 变更提案
-    ├── specs/              # 能力规格
-    └── project.md          # 项目约定
+### 核心价值
+
+- 支持全球化业务（多语言、多时区、多国家）
+- AI 智能线索获取与分配
+- 自动化销售流程管理
+
+## OpenSpec 工作流集成
+
+本项目使用 OpenSpec 进行规范驱动的开发。在开始任何新功能开发前：
+
+1. **检查是否需要创建变更提案**：
+   - 新功能 → 需要创建 proposal
+   - Bug 修复 → 直接修复
+   - 重构 → 需要创建 proposal
+
+2. **创建变更提案流程**：
+   - 运行 `openspec list` 查看现有变更
+   - 创建 `changes/[change-id]/` 目录
+   - 编写 `proposal.md`、`tasks.md` 和 spec deltas
+   - 运行 `openspec validate [change-id] --strict --no-interactive` 验证
+
+3. **实施变更**：
+   - 按照 `tasks.md` 逐项完成
+   - 遵循 TDD 原则，先写测试再实现
+   - 完成后更新任务状态
+
+详细规范请参考 [OpenSpec 规范文档](./AGENTS.md)。
 
 ## 技术栈
 
-### 后端
-- **框架**: Spring Boot 3.2.0
-- **JDK**: Java 17
-- **ORM**: Spring Data JPA + MyBatis-Plus 3.5.5
-- **数据库**: MySQL 8.0+
-- **缓存**: Redis
-- **安全**: Spring Security + JWT
-- **API文档**: SpringDoc OpenAPI 3
-- **数据库迁移**: Flyway
-- **构建工具**: Maven
+- **前端**：
+  - **移动端 App**:React Native 0.83.1 + TypeScript + NativeWind (Tailwind CSS)
+  - **Web端**: Ant Design
+- **后端**：Spring Boot+ Java + MyBatis-Plus + MySQL + Redis
+- **认证**：JWT + Spring Security
+- **API文档**：Knife4j
 
-### 前端
-- **框架**: React Native 0.73.0
-- **语言**: TypeScript 5.3
-- **UI库**: @ant-design/react-native, @rneui/themed
-- **样式**: NativeWind (Tailwind CSS 3.4.17)
-- **状态管理**: Jotai 2.6
-- **表单**: Formik + Yup
-- **导航**: React Navigation v7
-- **国际化**: i18next
-- **存储**: react-native-mmkv v4
-- **列表**: @shopify/flash-list
+## Architecture Patterns
 
-## 快速开始
-
-### 后端启动
-
-```bash
-cd backend
-
-# 配置数据库
-# 编辑 src/main/resources/application.yml
-
-# 安装依赖
-mvn clean install
-
-# 启动应用
-mvn spring-boot:run
-
-# 访问 API 文档
-# http://localhost:8080/api/swagger-ui.html
-```
-
-### 前端启动
-
-```bash
-cd frontend
-
-# 安装依赖
-npm install
-
-# iOS
-npm run ios
-
-# Android
-npm run android
-
-# 类型检查
-npm run typecheck
-```
-
-## 开发规范
-
-### 后端约定
-- 遵循 Spring Boot 标准目录布局
+- 采用组件化设计
+- 前后端分离
 - RESTful API 设计
-- 统一响应体 `ApiResponse<T>`
-- 全局异常处理
-- 使用 Google Java Format 格式化代码
-- OWASP 依赖检查
+- 响应式设计原则
 
-详见 [backend.md](./openspec/backend.md)
+## 约定与规范
 
-### 前端约定
-- 函数式组件 + TypeScript
-- 使用 Prettier 格式化代码
-- 避免 enum,使用对象映射
-- 优先使用 context/reducer 而非 useState
-- 组件命名导出
-- 目录使用 kebab-case
+### 前端约定与规范
 
-详见 [fontend.md](./openspec/fontend.md)
+分别开发移动端和 web端，两端都要开发一样的功能.
+移动端请查看./app.md
+web端请查看./web.md。
 
-### Git 工作流
-- 功能分支: `feature/功能描述`
-- 提交遵循 Conventional Commits
-- Pull Request 代码审查
+### 后端约定与规范
 
-## 当前开发进度
+请查看./backend.md。
 
-### 已完成
-- ✅ 项目基础架构搭建
-  - 后端 Spring Boot 项目结构
-  - 前端 React Native 项目结构
-  - 通用响应体和异常处理
-  - API 客户端封装
+### Git 工作流规范
 
-### 进行中
-- 🚧 线索来源管理模块
-  - 数据库表结构设计
-  - 实体类和 Repository
-  - CRUD API 实现
+本项目采用 **功能分支工作流** 并结合 **Pull Request** 进行代码审查，确保主分支代码质量。
 
-### 待开发
-- ⏳ 公海池管理
-- ⏳ 自动分配规则
-- ⏳ 个人线索管理
-- ⏳ 待办管理
-- ⏳ 成为客户流程
-- ⏳ 国际化支持
-- ⏳ 数据合规与安全
+#### 分支策略
 
-## 规格文档
+- **`main` 分支**：受保护分支，仅代表已发布的稳定版本。所有直接推送被禁止。
+- **`develop` 分支**：集成测试分支，功能开发的集成分支。
+- **功能分支**：基于 `develop` 创建，命名格式为 `feature/简短功能描述`，例如 `feature/user-authentication`。
+- **修复分支**：用于紧急线上问题修复，基于 `main` 创建，命名格式为 `hotfix/问题描述`。
 
-本项目采用 OpenSpec 规格驱动开发:
+#### 提交信息规范
 
-- 查看变更提案: `openspec list`
-- 查看规格文档: `openspec list --specs`
-- 验证变更: `openspec validate <change-id> --strict`
+所有提交信息必须遵循 **Conventional Commits** 规范，格式为：`<类型>[可选 范围]: <描述>`。
 
-详见 [AGENTS.md](./AGENTS.md)
+**常用类型说明**：
 
-## 联系方式
+- `feat`: 新功能
+- `fix`: 修复 bug
+- `docs`: 文档更新
+- `style`: 代码格式调整（不影响逻辑）
+- `refactor`: 代码重构
+- `test`: 测试相关
+- `chore`: 构建过程或辅助工具变动
 
-项目地址: [GitHub Repository]
+## 外部依赖
+
+### 需求文档
+
+- 需求文档：[https://my.feishu.cn/docx/Rxp2d9rpzobUK2xtpjocYwlcnvd?from=from_copylink]
+
+## AI 辅助开发指引
+
+### 优先技能
+
+在代码开发时，可优先考虑使用与以下相关的 Skills：
+
+- **代码生成**：快速生成符合项目规范的代码
+- **代码重构**：保持代码质量和一致性
+- **安全审查**：识别潜在安全问题
+
+### 交互原则
+
+1. **代码质量**：所有生成的代码必须首先通过项目的 ESLint 和 TypeScript 编译检查
+2. **规范遵循**：生成的代码必须符合本项目的前后端约定
+3. **测试优先**：遵循 TDD 原则，先写测试用例，再实现功能
+
+

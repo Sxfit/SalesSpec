@@ -1,4 +1,5 @@
-# 移动端 App 约定
+
+# App 开发说明
 
 ## 常用命令
 
@@ -56,7 +57,7 @@ yarn pod
 yarn clean
 ```
 
-### 测试
+### 运行测试
 
 ```bash
 # 单元测试
@@ -200,18 +201,6 @@ import { useNavigation } from '@/navigation';
 5. **代码拆分**: 使用 `Suspense` 和动态导入
 6. **状态管理**: Jotai 原子化更新，避免不必要的重渲染
 
-## 主要业务模块
-
-- **线索管理** (`clue/`): 线索来源、线索公海、个人线索、渠道统计、销售漏斗分析
-- **客户管理** (`customer/`): 客户列表、详情、表单、品牌关联
-- **品牌管理** (`brand/`): 品牌列表、详情、表单
-- **租户管理** (`tenant/`): 租户列表、详情、支付配置、门店管理
-- **订单管理** (`order/`): 订单列表、详情、工单、授权、发票
-- **产品管理** (`product/`): 产品分类、类型、实例
-- **审批流程** (`approval/`): 审批工作台、审批详情
-- **合同管理** (`user/contract/`): 合同列表、详情、签署
-- **清算管理** (`share/`): 清算记录、清算规则、商户返利
-
 ## iOS 特定注意事项
 
 - 自动配置签名：运行时会自动使用 `-allowProvisioningUpdates` 参数
@@ -317,11 +306,10 @@ import { useNavigation } from '@/navigation';
 
 - 使用 @shopify/flash-list 实现极高的滚动性能和极低的内存占用
 
-### 关键约定
+### 注意事项
 
 1. 优先考虑用react-native-config管理配置项；
 2. 请注意tailwindcss是用3.4.17版本的；
 3. 条件性地渲染组件时使用优雅的状态保持Activity 组件，是在 React 里的组件哦。
 4. 请每次改完代码后运行npx tsc，修复 ts 的报错信息。
 5. Android 资源使用阿里云镜像，比如 gradle 包；
-
