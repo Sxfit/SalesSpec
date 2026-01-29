@@ -65,6 +65,11 @@ export default [
         path: '/system/personal-leads',
       },
       {
+        code: 'AI_CRAWLER_SOURCES',
+        label: 'AI爬虫来源配置',
+        path: '/system/ai-crawler-sources',
+      },
+      {
         code: 'CONVERT_TO_CUSTOMER',
         label: '线索转客户',
         path: '/system/convert-to-customer',

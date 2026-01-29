@@ -7,6 +7,7 @@ import {
     SearchButton,
 } from '@/components';
 import { config } from '@/config-hoc';
+import { t } from '@/i18n';
 import {
     CheckCircleTwoTone,
     CloseCircleTwoTone,
@@ -49,8 +50,14 @@ function LeadSources() {
       width: 100,
     },
     {
-      title: '来源名称Key',
+      title: '来源名称',
       dataIndex: 'sourceNameKey',
+      render: (value: string) => {
+        if (!value) return '-';
+        const translated = t(value);
+        // 当未配置多语言文案时,回退展示Key本身,避免出现空白
+        return translated && translated !== value ? translated : value;
+      },
     },
     {
       title: '业务线',

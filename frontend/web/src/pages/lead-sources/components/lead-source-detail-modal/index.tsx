@@ -1,5 +1,6 @@
 import { ajax } from '@/api';
 import { config } from '@/config-hoc';
+import { t } from '@/i18n';
 import type { LeadSourceEntity } from '@/pages/lead-sources/types';
 import { Content } from '@ts-max/antd';
 import {
@@ -38,6 +39,10 @@ function LeadSourceDetailModal(props: LeadSourceDetailModalProps) {
 
   const items: DescriptionsProps['items'] = [
     { label: '来源ID', children: data?.id ?? '-' },
+    {
+      label: '来源名称',
+      children: data?.sourceNameKey ? t(data.sourceNameKey) : '-',
+    },
     { label: '来源名称Key', children: data?.sourceNameKey ?? '-' },
     { label: '业务线', children: data?.businessLine ?? '-' },
     { label: '来源类型', children: data?.sourceType ?? '-' },
