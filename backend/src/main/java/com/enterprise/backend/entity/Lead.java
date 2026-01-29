@@ -142,6 +142,13 @@ public class Lead extends BaseEntity {
     private String ownerName;
 
     /**
+     * 所属部门ID
+     */
+    @TableField("department_id")
+    @Schema(description = "所属部门ID")
+    private Long departmentId;
+
+    /**
      * 需求描述
      */
     @TableField("requirement_desc")
