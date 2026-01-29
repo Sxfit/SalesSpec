@@ -1,0 +1,40 @@
+# 存储配置
+storage:
+  # 存储类型: local, aliyun-oss, aws-s3, minio
+  type: local
+
+  # 本地存储配置
+  local:
+    root-path: /data/storage
+    base-url: http://localhost:8080/files
+
+  # 阿里云 OSS 配置
+  aliyun:
+    endpoint: oss-cn-shanghai.aliyuncs.com
+    access-key-id: ${ALIYUN_ACCESS_KEY_ID}
+    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
+    bucket-name: sales-spec
+    region: cn-shanghai
+
+  # AWS S3 配置
+  s3:
+    endpoint: s3.amazonaws.com
+    access-key: ${AWS_ACCESS_KEY}
+    secret-key: ${AWS_SECRET_KEY}
+    bucket-name: sales-spec
+    region: us-east-1
+
+  # MinIO 配置
+  minio:
+    endpoint: http://localhost:9000
+    access-key: ${MINIO_ACCESS_KEY}
+    secret-key: ${MINIO_SECRET_KEY}
+    bucket-name: sales-spec
+
+  # CDN 配置
+  cdn:
+    enabled: false
+    domain: https://cdn.example.com
+    provider: custom
+    cache-expires: 86400
+    https: true

@@ -12,6 +12,8 @@ import com.enterprise.backend.mapper.LeadMapper;
 import com.enterprise.backend.mapper.LeadStatusHistoryMapper;
 import com.enterprise.backend.service.CustomerService;
 import com.enterprise.backend.service.PersonalLeadService;
+import com.enterprise.backend.service.BrandSyncService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ import java.util.Objects;
  *
  * @author Enterprise
  */
+@Slf4j
 @Service
 public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> implements CustomerService {
 
@@ -34,13 +37,16 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
     private final LeadMapper leadMapper;
     private final LeadStatusHistoryMapper leadStatusHistoryMapper;
     private final PersonalLeadService personalLeadService;
+    private final BrandSyncService brandSyncService;
 
     public CustomerServiceImpl(LeadMapper leadMapper,
                                LeadStatusHistoryMapper leadStatusHistoryMapper,
-                               PersonalLeadService personalLeadService) {
+                               PersonalLeadService personalLeadService,
+                               BrandSyncService brandSyncService) {
         this.leadMapper = leadMapper;
         this.leadStatusHistoryMapper = leadStatusHistoryMapper;
         this.personalLeadService = personalLeadService;
+        this.brandSyncService = brandSyncService;
     }
 
     @Override
@@ -115,6 +121,9 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
 
         save(customer);
 
+        // 同步创建/更新品牌记录
+        syncBrandFromCustomer(customer, firstLead);
+
         LocalDateTime now = LocalDateTime.now();
         for (Lead lead : leads) {
             String oldStatus = lead.getLeadStatus();
@@ -156,6 +165,18 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
         long count = baseMapper.selectCount(w);
         String seq = String.format("%06d", count + 1);
         return "C" + datePart + seq;
+    }
+
+    /**
+     * 同步创建品牌记录
+     */
+    private void syncBrandFromCustomer(Customer customer, Lead lead) {
+        try {
+            brandSyncService.syncFromCustomer(customer);
+        } catch (Exception e) {
+            // 品牌同步失败不应影响客户转化流程,仅记录日志
+            log.error("品牌同步失败: customerId={}", customer.getId(), e);
+        }
     }
 
     private static String blankToNull(String s) {
