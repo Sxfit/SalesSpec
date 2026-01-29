@@ -27,7 +27,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * @author Enterprise
  */
-@WebMvcTest(TodoController.class)
+@WebMvcTest(controllers = TodoController.class, excludeAutoConfiguration = {
+    org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class
+})
 class TodoControllerTest {
 
     @Autowired

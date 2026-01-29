@@ -120,6 +120,22 @@ public class Lead extends BaseEntity {
     private String leadSource;
 
     /**
+     * 介绍人
+     */
+    @Size(max = 100, message = "介绍人长度不能超过100个字符")
+    @TableField("referrer")
+    @Schema(description = "介绍人")
+    private String referrer;
+
+    /**
+     * 活动名称
+     */
+    @Size(max = 200, message = "活动名称长度不能超过200个字符")
+    @TableField("activity_name")
+    @Schema(description = "活动名称")
+    private String activityName;
+
+    /**
      * 线索状态
      */
     @Size(max = 50, message = "线索状态长度不能超过50个字符")
@@ -170,5 +186,26 @@ public class Lead extends BaseEntity {
     @TableField("remark")
     @Schema(description = "备注")
     private String remark;
+
+    /**
+     * 最后跟进时间
+     */
+    @TableField("last_follow_time")
+    @Schema(description = "最后跟进时间")
+    private java.time.LocalDateTime lastFollowTime;
+
+    /**
+     * 转换时间
+     */
+    @TableField("convert_time")
+    @Schema(description = "转换时间")
+    private java.time.LocalDateTime convertTime;
+
+    /**
+     * 转化后的客户ID（已转化时关联客户）
+     */
+    @TableField("customer_id")
+    @Schema(description = "转化后的客户ID")
+    private Long customerId;
 }
 

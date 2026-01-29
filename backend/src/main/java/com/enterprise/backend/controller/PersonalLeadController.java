@@ -239,18 +239,42 @@ public class PersonalLeadController {
         long total = personalLeadService.count(wrapper);
 
         // 待处理
-        LambdaQueryWrapper<Lead> pendingWrapper = new LambdaQueryWrapper<>(wrapper);
-        pendingWrapper.eq(Lead::getLeadStatus, "PENDING");
+        LambdaQueryWrapper<Lead> pendingWrapper = new LambdaQueryWrapper<>();
+        if (isManager && deptId != null) {
+            pendingWrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+                    .or()
+                    .eq(Lead::getDepartmentId, deptId));
+        } else {
+            pendingWrapper.eq(Lead::getOwnerId, userId);
+        }
+        pendingWrapper.ne(Lead::getLeadStatus, "NEW")
+                .eq(Lead::getLeadStatus, "PENDING");
         long pending = personalLeadService.count(pendingWrapper);
 
         // 跟进中
-        LambdaQueryWrapper<Lead> followingWrapper = new LambdaQueryWrapper<>(wrapper);
-        followingWrapper.eq(Lead::getLeadStatus, "FOLLOWING");
+        LambdaQueryWrapper<Lead> followingWrapper = new LambdaQueryWrapper<>();
+        if (isManager && deptId != null) {
+            followingWrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+                    .or()
+                    .eq(Lead::getDepartmentId, deptId));
+        } else {
+            followingWrapper.eq(Lead::getOwnerId, userId);
+        }
+        followingWrapper.ne(Lead::getLeadStatus, "NEW")
+                .eq(Lead::getLeadStatus, "FOLLOWING");
         long following = personalLeadService.count(followingWrapper);
 
         // 已转化
-        LambdaQueryWrapper<Lead> convertedWrapper = new LambdaQueryWrapper<>(wrapper);
-        convertedWrapper.eq(Lead::getLeadStatus, "CONVERTED");
+        LambdaQueryWrapper<Lead> convertedWrapper = new LambdaQueryWrapper<>();
+        if (isManager && deptId != null) {
+            convertedWrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+                    .or()
+                    .eq(Lead::getDepartmentId, deptId));
+        } else {
+            convertedWrapper.eq(Lead::getOwnerId, userId);
+        }
+        convertedWrapper.ne(Lead::getLeadStatus, "NEW")
+                .eq(Lead::getLeadStatus, "CONVERTED");
         long converted = personalLeadService.count(convertedWrapper);
 
         Map<String, Long> statistics = new HashMap<>();

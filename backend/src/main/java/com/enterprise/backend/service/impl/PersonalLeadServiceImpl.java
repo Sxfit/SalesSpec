@@ -156,6 +156,8 @@ public class PersonalLeadServiceImpl extends ServiceImpl<LeadMapper, Lead> imple
                 throw new BusinessException(String.format("无权访问线索ID: %d", leadId));
             }
 
+            String oldStatus = lead.getLeadStatus();
+
             // 释放回公海池：清空归属人和部门，状态改为未分配
             lead.setOwnerId(null);
             lead.setOwnerName(null);
@@ -165,7 +167,7 @@ public class PersonalLeadServiceImpl extends ServiceImpl<LeadMapper, Lead> imple
             this.updateById(lead);
 
             // 记录状态变更历史
-            recordStatusHistory(leadId, lead.getLeadStatus(), STATUS_UNASSIGNED, userId, null, "释放回公海池");
+            recordStatusHistory(leadId, oldStatus, STATUS_UNASSIGNED, userId, null, "释放回公海池");
         }
     }
 

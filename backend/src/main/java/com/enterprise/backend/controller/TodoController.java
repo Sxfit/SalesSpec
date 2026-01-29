@@ -179,27 +179,35 @@ public class TodoController {
         long total = todoService.count(wrapper);
 
         // 即将开始(未完成+未到开始时间)
-        LambdaQueryWrapper<Todo> upcomingWrapper = new LambdaQueryWrapper<>(wrapper);
-        upcomingWrapper.eq(Todo::getTodoStatus, 0)
+        LambdaQueryWrapper<Todo> upcomingWrapper = new LambdaQueryWrapper<>();
+        upcomingWrapper.eq(Todo::getBelongEmployeeId, belongEmployeeId)
+                .like(participantId != null, Todo::getParticipants, participantId != null ? participantId.toString() : null)
+                .eq(Todo::getTodoStatus, 0)
                 .gt(Todo::getStartTime, now);
         long upcoming = todoService.count(upcomingWrapper);
 
         // 进行中(未完成+在时间范围内)
-        LambdaQueryWrapper<Todo> inProgressWrapper = new LambdaQueryWrapper<>(wrapper);
-        inProgressWrapper.eq(Todo::getTodoStatus, 0)
+        LambdaQueryWrapper<Todo> inProgressWrapper = new LambdaQueryWrapper<>();
+        inProgressWrapper.eq(belongEmployeeId != null, Todo::getBelongEmployeeId, belongEmployeeId)
+                .like(participantId != null, Todo::getParticipants, participantId != null ? participantId.toString() : null)
+                .eq(Todo::getTodoStatus, 0)
                 .le(Todo::getStartTime, now)
                 .ge(Todo::getEndTime, now);
         long inProgress = todoService.count(inProgressWrapper);
 
         // 已过期(未完成+超过结束时间)
-        LambdaQueryWrapper<Todo> expiredWrapper = new LambdaQueryWrapper<>(wrapper);
-        expiredWrapper.eq(Todo::getTodoStatus, 0)
+        LambdaQueryWrapper<Todo> expiredWrapper = new LambdaQueryWrapper<>();
+        expiredWrapper.eq(belongEmployeeId != null, Todo::getBelongEmployeeId, belongEmployeeId)
+                .like(participantId != null, Todo::getParticipants, participantId != null ? participantId.toString() : null)
+                .eq(Todo::getTodoStatus, 0)
                 .lt(Todo::getEndTime, now);
         long expired = todoService.count(expiredWrapper);
 
         // 已结束(已完成)
-        LambdaQueryWrapper<Todo> completedWrapper = new LambdaQueryWrapper<>(wrapper);
-        completedWrapper.eq(Todo::getTodoStatus, 1);
+        LambdaQueryWrapper<Todo> completedWrapper = new LambdaQueryWrapper<>();
+        completedWrapper.eq(belongEmployeeId != null, Todo::getBelongEmployeeId, belongEmployeeId)
+                .like(participantId != null, Todo::getParticipants, participantId != null ? participantId.toString() : null)
+                .eq(Todo::getTodoStatus, 1);
         long completed = todoService.count(completedWrapper);
 
         return Result.success(Map.of(

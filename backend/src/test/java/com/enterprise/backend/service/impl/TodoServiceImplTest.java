@@ -1,6 +1,5 @@
 package com.enterprise.backend.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.enterprise.backend.common.exception.BusinessException;
 import com.enterprise.backend.entity.FollowUp;
 import com.enterprise.backend.entity.Lead;
@@ -15,12 +14,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 /**
  * 待办服务实现测试
@@ -46,7 +48,12 @@ class TodoServiceImplTest {
     private Lead lead;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
+        // 设置 baseMapper
+        Field baseMapperField = ServiceImpl.class.getDeclaredField("baseMapper");
+        baseMapperField.setAccessible(true);
+        baseMapperField.set(todoService, todoMapper);
+
         todo = new Todo();
         todo.setTodoNo("TODO" + System.currentTimeMillis());
         todo.setTodoContent("测试待办内容");
@@ -152,7 +159,7 @@ class TodoServiceImplTest {
         // Given
         todo.setId(1L);
         when(todoMapper.selectById(1L)).thenReturn(todo);
-        when(todoMapper.updateById(any(Todo.class))).thenReturn(true);
+        when(todoMapper.updateById(any(Todo.class))).thenReturn(1);
 
         // When
         assertDoesNotThrow(() -> todoService.updateTodo(todo));
@@ -172,7 +179,7 @@ class TodoServiceImplTest {
         existingTodo.setVisitDetails("原始访问详情");
 
         when(todoMapper.selectById(1L)).thenReturn(existingTodo);
-        when(todoMapper.updateById(any(Todo.class))).thenReturn(true);
+        when(todoMapper.updateById(any(Todo.class))).thenReturn(1);
 
         // When - 只更新访问详情
         todo.setVisitDetails("更新后的访问详情");
@@ -215,8 +222,8 @@ class TodoServiceImplTest {
             fu.setId(100L);
             return 1;
         });
-        when(todoMapper.updateById(any(Todo.class))).thenReturn(true);
-        when(leadMapper.updateById(any(Lead.class))).thenReturn(true);
+        when(todoMapper.updateById(any(Todo.class))).thenReturn(1);
+        when(leadMapper.updateById(any(Lead.class))).thenReturn(1);
 
         // When
         todoService.completeTodo(1L, "1", "2", "访问详情测试");
@@ -246,17 +253,19 @@ class TodoServiceImplTest {
 
     @Test
     void testDeleteTodo_Success() {
-        // Given
+        // Given: removeById 会走 MyBatis-Plus 内部逻辑（需 TableInfo），单测中会 NPE，故用 spy 桩掉 removeById
         todo.setId(1L);
         todo.setTodoStatus(0);
         when(todoMapper.selectById(1L)).thenReturn(todo);
-        when(todoMapper.deleteById(1L)).thenReturn(true);
+        TodoServiceImpl spy = spy(todoService);
+        doReturn(true).when(spy).removeById(1L);
 
         // When
-        assertDoesNotThrow(() -> todoService.deleteTodo(1L));
+        assertDoesNotThrow(() -> spy.deleteTodo(1L));
 
         // Then
-        verify(todoMapper, times(1)).deleteById(1L);
+        verify(todoMapper, times(1)).selectById(1L);
+        verify(spy, times(1)).removeById(1L);
     }
 
     @Test
