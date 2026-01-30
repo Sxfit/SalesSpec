@@ -11,6 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
  * Spring Security 配置
@@ -46,9 +47,14 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/doc.html", "/webjars/**", "/swagger-resources", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/actuator/**").permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/auth/**")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/doc.html")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/webjars/**")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/swagger-resources")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/swagger-resources/**")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/actuator/**")).permitAll()
+                .requestMatcher(AntPathRequestMatcher.antMatcher("/druid/**")).permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(http401EntryPoint))

@@ -1,0 +1,1 @@
+{"timestamp":1769738711624,"sessionId":"debug-session","message":"AuditLog index columnList runtime","data":{"indexColumnUsed":"userId","hypothesisId":"H1,H2,H4","outcome":"startup_ok"}}

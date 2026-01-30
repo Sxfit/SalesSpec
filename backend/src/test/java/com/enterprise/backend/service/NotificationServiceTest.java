@@ -53,7 +53,7 @@ class NotificationServiceTest {
     void setUp() {
         notificationService = new NotificationService(
                 templateService,
-                emailService,
+                Optional.of(emailService),
                 workWechatService,
                 messageService,
                 userContextHolder

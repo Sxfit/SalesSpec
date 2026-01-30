@@ -23,10 +23,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table(name = "gdpr_processing_record", indexes = {
-        @Index(name = "idx_gdpr_data_subject", columnList = "data_subject_id"),
-        @Index(name = "idx_gdpr_data_type", columnList = "data_type"),
-        @Index(name = "idx_gdpr_action", columnList = "action_type"),
-        @Index(name = "idx_gdpr_time", columnList = "processed_at")
+        @Index(name = "idx_gdpr_data_subject", columnList = "dataSubjectId"),
+        @Index(name = "idx_gdpr_data_type", columnList = "dataType"),
+        @Index(name = "idx_gdpr_action", columnList = "actionType"),
+        @Index(name = "idx_gdpr_time", columnList = "processedAt")
 })
 public class GdprProcessingRecord {
 

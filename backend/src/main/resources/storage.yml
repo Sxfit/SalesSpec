@@ -3,7 +3,7 @@ storage:
   # 存储类型: local, aliyun-oss, aws-s3, minio
   type: local
 
-  # 本地存储配置
+  # 本地存储配置（生产可改为 /data/storage；dev 在 application-dev.yml 中覆盖为 ${user.dir}/data/storage）
   local:
     root-path: /data/storage
     base-url: http://localhost:8080/files

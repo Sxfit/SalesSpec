@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class NotificationService {
 
     private final NotificationTemplateService templateService;
-    private final EmailService emailService;
+    private final Optional<EmailService> emailService;
     private final WorkWechatService workWechatService;
     private final I18nMessageService messageService;
     private final UserContextHolder userContextHolder;
@@ -207,10 +207,10 @@ public class NotificationService {
         Map<String, Object> channelResults = new HashMap<>();
 
         try {
-            // 1. 发送邮件通知
-            if (recipientEmail != null && !recipientEmail.isEmpty() && isValidEmail(recipientEmail)) {
+            // 1. 发送邮件通知（仅当配置了 JavaMailSender 时）
+            if (emailService.isPresent() && recipientEmail != null && !recipientEmail.isEmpty() && isValidEmail(recipientEmail)) {
                 try {
-                    emailService.sendHtmlEmail(recipientEmail, title, formatHtmlEmail(title, content, detailUrl, locale), locale);
+                    emailService.get().sendHtmlEmail(recipientEmail, title, formatHtmlEmail(title, content, detailUrl, locale), locale);
                     channels.add("email");
                     channelResults.put("email", true);
                 } catch (Exception e) {
@@ -335,7 +335,14 @@ public class NotificationService {
      * 验证邮箱格式
      */
     public boolean isValidEmail(String email) {
-        return emailService.isValidEmail(email);
+        return emailService.map(s -> s.isValidEmail(email)).orElseGet(() -> isValidEmailFallback(email));
+    }
+
+    private static boolean isValidEmailFallback(String email) {
+        if (email == null || email.isEmpty()) {
+            return false;
+        }
+        return email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
     }
 
     /**

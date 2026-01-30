@@ -44,6 +44,11 @@ spring:
           max-idle: 8
           min-idle: 0
 
+# 本地存储：dev 使用当前目录下 data/storage，避免 /data 只读
+storage:
+  local:
+    root-path: ${user.dir}/data/storage
+
 # Actuator 配置
 management:
   endpoints:
