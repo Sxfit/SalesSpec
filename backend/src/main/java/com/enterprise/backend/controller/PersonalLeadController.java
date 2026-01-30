@@ -3,6 +3,7 @@ package com.enterprise.backend.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.enterprise.backend.common.result.Result;
+import com.enterprise.backend.common.security.UserContextHolder;
 import com.enterprise.backend.entity.Lead;
 import com.enterprise.backend.entity.LeadStatusHistory;
 import com.enterprise.backend.mapper.LeadStatusHistoryMapper;
@@ -36,11 +37,21 @@ public class PersonalLeadController {
 
     private final PersonalLeadService personalLeadService;
     private final LeadStatusHistoryMapper leadStatusHistoryMapper;
+    private final UserContextHolder userContextHolder;
 
-    public PersonalLeadController(PersonalLeadService personalLeadService,
-                                  LeadStatusHistoryMapper leadStatusHistoryMapper) {
+    public PersonalLeadController(
+            PersonalLeadService personalLeadService,
+            LeadStatusHistoryMapper leadStatusHistoryMapper,
+            UserContextHolder userContextHolder) {
         this.personalLeadService = personalLeadService;
         this.leadStatusHistoryMapper = leadStatusHistoryMapper;
+        this.userContextHolder = userContextHolder;
+    }
+
+    /** 解析当前用户ID，未传且未登录时返回 null，由调用方决定是否返回错误 */
+    private Long resolveUserId(Long userId) {
+        if (userId != null) return userId;
+        return userContextHolder.getCurrentUserId();
     }
 
     /**
@@ -60,20 +71,26 @@ public class PersonalLeadController {
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createTimeStart,
             @Parameter(description = "创建时间结束") @RequestParam(required = false)
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createTimeEnd,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
+
         Page<Lead> page = new Page<>(current, size);
         LambdaQueryWrapper<Lead> wrapper = new LambdaQueryWrapper<>();
 
         // 权限过滤：归属人=当前用户 OR (管理员且所属部门=当前用户部门)
-        if (isManager && deptId != null) {
-            wrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+        if (isManager && resolvedDeptId != null) {
+            wrapper.and(w -> w.eq(Lead::getOwnerId, resolvedUserId)
                     .or()
-                    .eq(Lead::getDepartmentId, deptId));
+                    .eq(Lead::getDepartmentId, resolvedDeptId));
         } else {
-            wrapper.eq(Lead::getOwnerId, userId);
+            wrapper.eq(Lead::getOwnerId, resolvedUserId);
         }
 
         // 业务查询条件
@@ -115,12 +132,17 @@ public class PersonalLeadController {
     @GetMapping("/{id}")
     public Result<Lead> getById(
             @Parameter(description = "线索ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
         // 权限校验
-        if (!personalLeadService.hasPermission(id, userId, deptId, isManager)) {
+        if (!personalLeadService.hasPermission(id, resolvedUserId, resolvedDeptId, isManager)) {
             return Result.error("无权访问该线索");
         }
 
@@ -134,11 +156,17 @@ public class PersonalLeadController {
     @PostMapping
     public Result<Void> create(
             @Valid @RequestBody Lead lead,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
-            @Parameter(description = "当前用户姓名") @RequestParam String userName,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
+            @Parameter(description = "当前用户姓名，不传则从登录态解析") @RequestParam(required = false) String userName,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId
     ) {
-        personalLeadService.createPersonalLead(lead, userId, userName, deptId);
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        String resolvedUserName = userName != null && !userName.isEmpty() ? userName : userContextHolder.getCurrentUsername();
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
+        personalLeadService.createPersonalLead(lead, resolvedUserId, resolvedUserName != null ? resolvedUserName : "当前用户", resolvedDeptId);
         return Result.success();
     }
 
@@ -150,12 +178,17 @@ public class PersonalLeadController {
     public Result<Void> update(
             @Parameter(description = "线索ID") @PathVariable Long id,
             @Valid @RequestBody Lead lead,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
         lead.setId(id);
-        personalLeadService.updatePersonalLead(lead, userId, deptId, isManager);
+        personalLeadService.updatePersonalLead(lead, resolvedUserId, resolvedDeptId, isManager);
         return Result.success();
     }
 
@@ -167,11 +200,16 @@ public class PersonalLeadController {
     public Result<Void> updateStatus(
             @Parameter(description = "线索ID") @PathVariable Long id,
             @Parameter(description = "新状态(PENDING=待处理, FOLLOWING=跟进中, CONVERTED=已转化)") @RequestParam @NotEmpty String newStatus,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
-        personalLeadService.updateLeadStatus(id, newStatus, userId, deptId, isManager);
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
+        personalLeadService.updateLeadStatus(id, newStatus, resolvedUserId, resolvedDeptId, isManager);
         return Result.success();
     }
 
@@ -182,11 +220,16 @@ public class PersonalLeadController {
     @PostMapping("/release")
     public Result<Void> release(
             @Parameter(description = "待释放的线索ID列表") @RequestBody @NotEmpty List<Long> leadIds,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
-        personalLeadService.releaseLeads(leadIds, userId, deptId, isManager);
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
+        personalLeadService.releaseLeads(leadIds, resolvedUserId, resolvedDeptId, isManager);
         return Result.success();
     }
 
@@ -197,12 +240,17 @@ public class PersonalLeadController {
     @GetMapping("/{id}/status-history")
     public Result<List<LeadStatusHistory>> getStatusHistory(
             @Parameter(description = "线索ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
         // 权限校验
-        if (!personalLeadService.hasPermission(id, userId, deptId, isManager)) {
+        if (!personalLeadService.hasPermission(id, resolvedUserId, resolvedDeptId, isManager)) {
             return Result.error("无权访问该线索");
         }
 
@@ -218,19 +266,25 @@ public class PersonalLeadController {
     @Operation(summary = "查询个人线索统计")
     @GetMapping("/statistics")
     public Result<Map<String, Long>> statistics(
-            @Parameter(description = "当前用户ID") @RequestParam Long userId,
+            @Parameter(description = "当前用户ID，不传则从登录态解析") @RequestParam(required = false) Long userId,
             @Parameter(description = "当前用户部门ID") @RequestParam(required = false) Long deptId,
             @Parameter(description = "是否为管理员/主管") @RequestParam(defaultValue = "false") boolean isManager
     ) {
+        Long resolvedUserId = resolveUserId(userId);
+        if (resolvedUserId == null) {
+            return Result.error(401, "未登录或缺少当前用户信息");
+        }
+        Long resolvedDeptId = deptId != null ? deptId : userContextHolder.getCurrentUserDeptId();
+
         LambdaQueryWrapper<Lead> wrapper = new LambdaQueryWrapper<>();
 
         // 权限过滤
-        if (isManager && deptId != null) {
-            wrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+        if (isManager && resolvedDeptId != null) {
+            wrapper.and(w -> w.eq(Lead::getOwnerId, resolvedUserId)
                     .or()
-                    .eq(Lead::getDepartmentId, deptId));
+                    .eq(Lead::getDepartmentId, resolvedDeptId));
         } else {
-            wrapper.eq(Lead::getOwnerId, userId);
+            wrapper.eq(Lead::getOwnerId, resolvedUserId);
         }
 
         // 排除未分配状态的线索
@@ -240,12 +294,12 @@ public class PersonalLeadController {
 
         // 待处理
         LambdaQueryWrapper<Lead> pendingWrapper = new LambdaQueryWrapper<>();
-        if (isManager && deptId != null) {
-            pendingWrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+        if (isManager && resolvedDeptId != null) {
+            pendingWrapper.and(w -> w.eq(Lead::getOwnerId, resolvedUserId)
                     .or()
-                    .eq(Lead::getDepartmentId, deptId));
+                    .eq(Lead::getDepartmentId, resolvedDeptId));
         } else {
-            pendingWrapper.eq(Lead::getOwnerId, userId);
+            pendingWrapper.eq(Lead::getOwnerId, resolvedUserId);
         }
         pendingWrapper.ne(Lead::getLeadStatus, "NEW")
                 .eq(Lead::getLeadStatus, "PENDING");
@@ -253,12 +307,12 @@ public class PersonalLeadController {
 
         // 跟进中
         LambdaQueryWrapper<Lead> followingWrapper = new LambdaQueryWrapper<>();
-        if (isManager && deptId != null) {
-            followingWrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+        if (isManager && resolvedDeptId != null) {
+            followingWrapper.and(w -> w.eq(Lead::getOwnerId, resolvedUserId)
                     .or()
-                    .eq(Lead::getDepartmentId, deptId));
+                    .eq(Lead::getDepartmentId, resolvedDeptId));
         } else {
-            followingWrapper.eq(Lead::getOwnerId, userId);
+            followingWrapper.eq(Lead::getOwnerId, resolvedUserId);
         }
         followingWrapper.ne(Lead::getLeadStatus, "NEW")
                 .eq(Lead::getLeadStatus, "FOLLOWING");
@@ -266,12 +320,12 @@ public class PersonalLeadController {
 
         // 已转化
         LambdaQueryWrapper<Lead> convertedWrapper = new LambdaQueryWrapper<>();
-        if (isManager && deptId != null) {
-            convertedWrapper.and(w -> w.eq(Lead::getOwnerId, userId)
+        if (isManager && resolvedDeptId != null) {
+            convertedWrapper.and(w -> w.eq(Lead::getOwnerId, resolvedUserId)
                     .or()
-                    .eq(Lead::getDepartmentId, deptId));
+                    .eq(Lead::getDepartmentId, resolvedDeptId));
         } else {
-            convertedWrapper.eq(Lead::getOwnerId, userId);
+            convertedWrapper.eq(Lead::getOwnerId, resolvedUserId);
         }
         convertedWrapper.ne(Lead::getLeadStatus, "NEW")
                 .eq(Lead::getLeadStatus, "CONVERTED");

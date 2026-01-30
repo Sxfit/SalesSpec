@@ -25,6 +25,24 @@ services:
     networks:
       - enterprise-network
 
+  # phpMyAdmin（MySQL 可视化管理）
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    container_name: enterprise-phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - enterprise-network
+
   # Redis 缓存
   redis:
     image: redis:7-alpine

@@ -1,6 +1,7 @@
 package com.enterprise.backend.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.enterprise.backend.common.security.UserContextHolder;
 import com.enterprise.backend.common.util.JwtUtil;
 import com.enterprise.backend.entity.Lead;
 import com.enterprise.backend.mapper.LeadStatusHistoryMapper;
@@ -45,6 +46,9 @@ class PersonalLeadControllerTest {
 
     @MockBean
     private LeadStatusHistoryMapper leadStatusHistoryMapper;
+
+    @MockBean
+    private UserContextHolder userContextHolder;
 
     @MockBean
     private JwtUtil jwtUtil;

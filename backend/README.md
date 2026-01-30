@@ -137,8 +137,6 @@ mvn spring-boot:run
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-> 注意：必须使用 `mvn spring-boot:run`，不能使用 `mvn run`（Maven 无法识别 `run` 前缀）。
-
 ### 5. 访问 API 文档与 API 版本
 
 - **API 基址（版本前缀）**：所有接口统一使用 `context-path: /api/v1`（见 `application.yml`），即基址为 `http://localhost:8080/api/v1`。调用接口时必须带此前缀，例如 `http://localhost:8080/api/v1/todo/page`，不能使用 `http://localhost:8080/todo/page`。

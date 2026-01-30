@@ -230,8 +230,7 @@ function Todos() {
         size: options.pageSize || pageSize,
       };
 
-      const res = await ajax.get<PageResult<TodoEntity>>('/todo/page', {
-        params,
+      const res = await ajax.get<PageResult<TodoEntity>>('/todo/page', params, {
         setLoading,
       });
 
@@ -247,14 +246,14 @@ function Todos() {
   );
 
   const loadStatistics = useFunction(async () => {
-    const res = await ajax.get<TodoStatistics>('/todo/statistics', {
+    const res = await ajax.get<TodoStatistics>('/todo/statistics', undefined, {
       setLoading,
     });
     setStatistics(res.data || statistics);
   });
 
   const handleDelete = useFunction(async (id: number) => {
-    await ajax.delete(`/todo/${id}`, {
+    await ajax.delete(`/todo/${id}`, undefined, {
       setLoading,
       successTip: '删除成功！',
     });
@@ -265,8 +264,8 @@ function Todos() {
   const handleBatchDelete = useFunction(async () => {
     if (!selectedRowKeys.length) return;
     await Promise.all(
-      selectedRowKeys.map((id) =>
-        ajax.delete(`/todo/${id}`, { setLoading }),
+        selectedRowKeys.map((id) =>
+        ajax.delete(`/todo/${id}`, undefined, { setLoading }),
       ),
     );
     message.success('批量删除成功！');

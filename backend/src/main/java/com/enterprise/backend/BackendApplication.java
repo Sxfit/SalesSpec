@@ -21,7 +21,7 @@ public class BackendApplication {
         System.out.println("""
 
                 ======================================
-                  企业级后端框架启动成功！
+                  云帆CRM后端启动成功！
                   API 文档地址: http://localhost:8080/api/v1/doc.html
                 ======================================
                 """);

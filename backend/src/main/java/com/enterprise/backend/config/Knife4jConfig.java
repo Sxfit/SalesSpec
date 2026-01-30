@@ -19,7 +19,7 @@ public class Knife4jConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("企业级后端框架 API 文档")
+                        .title("云帆CRM API 文档")
                         .version("1.0.0")
                         .description("企业级 Spring Boot 后端框架 API 文档")
                         .contact(new Contact()

@@ -3,6 +3,7 @@ package com.enterprise.backend.entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.enterprise.backend.common.entity.BaseEntity;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,12 +27,11 @@ import java.time.LocalDateTime;
 public class Todo extends BaseEntity {
 
     /**
-     * 待办编号
+     * 待办编号（新增可不传，由服务端自动生成）
      */
-    @NotBlank(message = "待办编号不能为空")
     @Size(max = 50, message = "待办编号长度不能超过50个字符")
     @TableField("todo_no")
-    @Schema(description = "待办编号")
+    @Schema(description = "待办编号(新增可不传，由服务端自动生成)")
     private String todoNo;
 
     /**
@@ -89,6 +89,7 @@ public class Todo extends BaseEntity {
     @NotNull(message = "待办开始时间不能为空")
     @TableField("start_time")
     @Schema(description = "待办开始时间(UTC存储)")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
     /**
@@ -97,6 +98,7 @@ public class Todo extends BaseEntity {
     @NotNull(message = "待办结束时间不能为空")
     @TableField("end_time")
     @Schema(description = "待办结束时间(UTC存储)")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
     /**
@@ -165,6 +167,7 @@ public class Todo extends BaseEntity {
      */
     @TableField("visit_time")
     @Schema(description = "访问时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime visitTime;
 
     /**
