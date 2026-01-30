@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.function.Consumer;
 /**
  * 消息消费者服务
  *
+ * 仅当 spring.rabbitmq.enabled=true 时加载。
  * 提供消息消费的通用处理逻辑,
  * 支持消息重试、失败处理、日志记录
  *
@@ -20,6 +22,7 @@ import java.util.function.Consumer;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "spring.rabbitmq.enabled", havingValue = "true")
 public class MessageConsumerService {
 
     private final ObjectMapper objectMapper;

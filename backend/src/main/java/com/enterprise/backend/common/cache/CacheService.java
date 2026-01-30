@@ -264,7 +264,7 @@ public class CacheService {
             redisTemplate.opsForValue().get(CACHE_PREFIX + "health");
             return true;
         } catch (Exception e) {
-            log.warn("缓存服务不可用", e);
+            log.warn("缓存服务不可用: {}", e.getMessage());
             return false;
         }
     }

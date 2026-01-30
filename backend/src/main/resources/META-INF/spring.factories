@@ -1,0 +1,3 @@
+# 无配置则禁用 Rabbit：未设置 spring.rabbitmq.enabled=true 时排除 Rabbit 自动配置
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.enterprise.backend.config.RabbitExcludeEnvironmentPostProcessor

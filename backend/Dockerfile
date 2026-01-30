@@ -6,8 +6,9 @@ FROM maven:3.9-eclipse-temurin-17 AS builder
 WORKDIR /app
 
 # 复制 pom.xml 并下载依赖(利用 Docker 缓存)
+# 网络偶发截断会导致 "Premature end of Content-Length"，重试可规避
 COPY pom.xml .
-RUN mvn dependency:go-offline
+RUN mvn dependency:go-offline || mvn dependency:go-offline || mvn dependency:go-offline
 
 # 复制源代码并构建
 COPY src ./src

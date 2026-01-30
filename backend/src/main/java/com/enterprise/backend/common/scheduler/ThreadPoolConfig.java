@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -46,23 +45,8 @@ public class ThreadPoolConfig {
     }
 
     /**
-     * 定时任务线程池
+     * 定时任务线程池由 {@link SchedulerConfig#taskScheduler()} 统一提供，此处不再重复定义。
      */
-    @Bean(name = "taskScheduler")
-    public Executor taskScheduler() {
-        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-        // 线程数
-        scheduler.setPoolSize(10);
-        // 线程名前缀
-        scheduler.setThreadNamePrefix("scheduler-task-");
-        // 等待任务在关机时完成
-        scheduler.setWaitForTasksToCompleteOnShutdown(true);
-        // 等待时间
-        scheduler.setAwaitTerminationSeconds(60);
-        // 初始化
-        scheduler.initialize();
-        return scheduler;
-    }
 
     /**
      * AI任务线程池

@@ -1,8 +1,8 @@
 package com.enterprise.backend.common.scheduler;
 
 import com.enterprise.backend.common.messaging.MessageProducerService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -15,16 +15,17 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 定时任务调度服务
  *
  * 提供系统定时任务的调度执行,
- * 支持多时区配置、任务监控、手动触发
+ * 支持多时区配置、任务监控、手动触发。
+ * 当未启用 RabbitMQ（spring.rabbitmq.enabled!=true）时，消息发送不执行。
  *
  * @author Enterprise Team
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class ScheduledTaskService {
 
-    private final MessageProducerService messageProducerService;
+    @Autowired(required = false)
+    private MessageProducerService messageProducerService;
 
     private final AtomicBoolean aiCrawlerEnabled = new AtomicBoolean(true);
     private final AtomicBoolean autoAssignEnabled = new AtomicBoolean(true);
@@ -41,6 +42,10 @@ public class ScheduledTaskService {
     public void aiCrawlerTask() {
         if (!aiCrawlerEnabled.get()) {
             log.info("AI爬虫任务已禁用");
+            return;
+        }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过 AI 爬虫定时任务");
             return;
         }
 
@@ -71,6 +76,10 @@ public class ScheduledTaskService {
     public void aiCrawlerOverseasTask() {
         if (!aiCrawlerEnabled.get()) {
             log.info("海外AI爬虫任务已禁用");
+            return;
+        }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过海外 AI 爬虫定时任务");
             return;
         }
 
@@ -110,6 +119,10 @@ public class ScheduledTaskService {
             log.info("自动分配任务已禁用");
             return;
         }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过自动分配定时任务");
+            return;
+        }
 
         log.debug("自动分配定时任务执行: {}", LocalDateTime.now());
         try {
@@ -135,6 +148,10 @@ public class ScheduledTaskService {
             log.info("线索回收任务已禁用");
             return;
         }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过线索回收定时任务");
+            return;
+        }
 
         log.info("线索回收定时任务开始执行: {}", LocalDateTime.now());
         try {
@@ -154,6 +171,10 @@ public class ScheduledTaskService {
     public void leadRecycleHourlyTask() {
         if (!recycleEnabled.get()) {
             log.info("高频线索回收任务已禁用");
+            return;
+        }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过高频线索回收定时任务");
             return;
         }
 
@@ -178,6 +199,10 @@ public class ScheduledTaskService {
             log.info("待办提醒任务已禁用");
             return;
         }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过待办提醒定时任务");
+            return;
+        }
 
         log.debug("待办提醒定时任务执行: {}", LocalDateTime.now());
         try {
@@ -200,6 +225,10 @@ public class ScheduledTaskService {
     public void todoDailyReminderTask() {
         if (!todoReminderEnabled.get()) {
             log.info("每日待办提醒任务已禁用");
+            return;
+        }
+        if (messageProducerService == null) {
+            log.debug("消息模块未启用，跳过每日待办提醒定时任务");
             return;
         }
 
@@ -266,6 +295,10 @@ public class ScheduledTaskService {
      * 手动触发 AI 爬虫任务
      */
     public void triggerAiCrawler(String source) {
+        if (messageProducerService == null) {
+            log.warn("消息模块未启用，无法手动触发 AI 爬虫任务");
+            return;
+        }
         log.info("手动触发AI爬虫任务: source={}", source);
         messageProducerService.sendAITask("ai-task.crawler", java.util.Map.of(
                 "taskType", "MANUAL",
@@ -278,6 +311,10 @@ public class ScheduledTaskService {
      * 手动触发自动分配任务
      */
     public void triggerAutoAssign() {
+        if (messageProducerService == null) {
+            log.warn("消息模块未启用，无法手动触发自动分配任务");
+            return;
+        }
         log.info("手动触发自动分配任务");
         messageProducerService.sendAssignmentTask("assignment.auto", java.util.Map.of(
                 "taskType", "MANUAL",
@@ -289,6 +326,10 @@ public class ScheduledTaskService {
      * 手动触发线索回收任务
      */
     public void triggerRecycle(int hours) {
+        if (messageProducerService == null) {
+            log.warn("消息模块未启用，无法手动触发线索回收任务");
+            return;
+        }
         log.info("手动触发线索回收任务: hours={}", hours);
         messageProducerService.sendRecycleTask(hours);
     }

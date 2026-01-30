@@ -12,18 +12,21 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
  * RabbitMQ 消息队列配置
  *
+ * 仅当 spring.rabbitmq.enabled=true 时加载。
  * 配置消息队列、交换器、绑定关系,
  * 支持延迟队列、死信队列、消息确认等高级特性
  *
  * @author Enterprise Team
  */
 @Configuration
+@ConditionalOnProperty(name = "spring.rabbitmq.enabled", havingValue = "true")
 public class RabbitMQConfig {
 
     @Value("${spring.rabbitmq.host:localhost}")

@@ -1,3 +1,12 @@
+# 启用 RabbitMQ 消息队列时取消注释并配置：
+# spring:
+#   rabbitmq:
+#     enabled: true
+#     host: ${RABBITMQ_HOST:localhost}
+#     port: ${RABBITMQ_PORT:5672}
+#     username: ${RABBITMQ_USERNAME:guest}
+#     password: ${RABBITMQ_PASSWORD:guest}
+
 spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource

@@ -43,7 +43,7 @@ services:
     networks:
       - enterprise-network
 
-  # 应用服务
+  # 应用服务（docker-compose up -d 不重建镜像；需重建时用 docker-compose up -d --build）
   app:
     build:
       context: .

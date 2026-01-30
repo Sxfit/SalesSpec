@@ -117,13 +117,32 @@ spring:
 
 ### 4. 启动项目
 
+**方式一：Docker Compose 一键启动（推荐）**
+
 ```bash
+# 仅启动/创建容器，使用已有镜像，不会重新编译
 docker-compose up -d
+
+# 修改代码后需要重新构建镜像时使用
+docker-compose up -d --build
 ```
 
-### 5. 访问 API 文档
+**方式二：本地用 Maven 运行（需已启动 MySQL、Redis）**
 
-启动成功后，访问: [http://localhost:8080/api/v1/doc.html](http://localhost:8080/api/v1/doc.html)
+```bash
+# 使用默认配置
+mvn spring-boot:run
+
+# 使用 dev 配置
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+> 注意：必须使用 `mvn spring-boot:run`，不能使用 `mvn run`（Maven 无法识别 `run` 前缀）。
+
+### 5. 访问 API 文档与 API 版本
+
+- **API 基址（版本前缀）**：所有接口统一使用 `context-path: /api/v1`（见 `application.yml`），即基址为 `http://localhost:8080/api/v1`。调用接口时必须带此前缀，例如 `http://localhost:8080/api/v1/todo/page`，不能使用 `http://localhost:8080/todo/page`。
+- **文档地址**：启动成功后访问 [http://localhost:8080/api/v1/doc.html](http://localhost:8080/api/v1/doc.html)。
 
 ## 🎯 快速开发指南
 

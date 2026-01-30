@@ -26,10 +26,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table(name = "audit_log", indexes = {
-        @Index(name = "idx_audit_user", columnList = "user_id"),
-        @Index(name = "idx_audit_action", columnList = "action_type"),
-        @Index(name = "idx_audit_entity", columnList = "entity_type, entity_id"),
-        @Index(name = "idx_audit_time", columnList = "created_at")
+        @Index(name = "idx_audit_user", columnList = "userId"),
+        @Index(name = "idx_audit_action", columnList = "actionType"),
+        @Index(name = "idx_audit_entity", columnList = "entityType, entityId"),
+        @Index(name = "idx_audit_time", columnList = "createdAt")
 })
 @EntityListeners(AuditingEntityListener.class)
 public class AuditLog {

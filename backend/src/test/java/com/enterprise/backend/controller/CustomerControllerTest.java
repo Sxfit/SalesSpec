@@ -1,8 +1,10 @@
 package com.enterprise.backend.controller;
 
+import com.enterprise.backend.common.util.JwtUtil;
 import com.enterprise.backend.dto.ConvertLeadToCustomerRequest;
 import com.enterprise.backend.entity.Customer;
 import com.enterprise.backend.service.CustomerService;
+import com.enterprise.backend.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,12 @@ class CustomerControllerTest {
 
     @MockBean
     private CustomerService customerService;
+
+    @MockBean
+    private JwtUtil jwtUtil;
+
+    @MockBean
+    private UserService userService;
 
     @Autowired
     private ObjectMapper objectMapper;

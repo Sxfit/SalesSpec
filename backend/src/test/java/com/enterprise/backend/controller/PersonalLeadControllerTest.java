@@ -1,9 +1,11 @@
 package com.enterprise.backend.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.enterprise.backend.common.util.JwtUtil;
 import com.enterprise.backend.entity.Lead;
 import com.enterprise.backend.mapper.LeadStatusHistoryMapper;
 import com.enterprise.backend.service.PersonalLeadService;
+import com.enterprise.backend.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +45,12 @@ class PersonalLeadControllerTest {
 
     @MockBean
     private LeadStatusHistoryMapper leadStatusHistoryMapper;
+
+    @MockBean
+    private JwtUtil jwtUtil;
+
+    @MockBean
+    private UserService userService;
 
     @Autowired
     private ObjectMapper objectMapper;

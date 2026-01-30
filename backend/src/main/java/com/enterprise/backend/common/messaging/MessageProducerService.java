@@ -8,6 +8,7 @@ import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,6 +18,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * 消息生产者服务
  *
+ * 仅当 spring.rabbitmq.enabled=true 时加载。
  * 提供发送消息的通用方法,
  * 支持同步/异步发送、消息确认、消息返回
  *
@@ -25,6 +27,7 @@ import java.util.concurrent.CompletableFuture;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "spring.rabbitmq.enabled", havingValue = "true")
 public class MessageProducerService {
 
     private final RabbitTemplate rabbitTemplate;

@@ -3,6 +3,9 @@ spring:
     name: enterprise-backend
   profiles:
     active: dev
+  # RabbitMQ：未设置 rabbitmq.enabled=true 时不加载消息模块、不连接 MQ；启用时在 profile 中设 enabled=true 并配置 host/port
+  rabbitmq:
+    enabled: false
   servlet:
     multipart:
       max-file-size: 10MB
@@ -46,7 +49,7 @@ knife4j:
 
 # JWT 配置
 jwt:
-  secret: your-secret-key-change-in-production-environment-at-least-256-bits
+  secret: 098aead6b2cc9349e34cb3082e5465cce0f90fb679bb1cd35d8da36a436a3120
   expiration: 86400000
 
 # 日志配置
