@@ -47,14 +47,16 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/auth/**")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/doc.html")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/webjars/**")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/swagger-resources")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/swagger-resources/**")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/actuator/**")).permitAll()
-                .requestMatcher(AntPathRequestMatcher.antMatcher("/druid/**")).permitAll()
+                .requestMatchers(
+                    AntPathRequestMatcher.antMatcher("/auth/**"),
+                    AntPathRequestMatcher.antMatcher("/doc.html"),
+                    AntPathRequestMatcher.antMatcher("/webjars/**"),
+                    AntPathRequestMatcher.antMatcher("/swagger-resources"),
+                    AntPathRequestMatcher.antMatcher("/swagger-resources/**"),
+                    AntPathRequestMatcher.antMatcher("/v3/api-docs/**"),
+                    AntPathRequestMatcher.antMatcher("/actuator/**"),
+                    AntPathRequestMatcher.antMatcher("/druid/**")
+                ).permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(http401EntryPoint))

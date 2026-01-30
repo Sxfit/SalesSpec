@@ -6,6 +6,6 @@ import type { AxiosResponse } from 'axios';
  * @param response
  */
 export function assertResponse(response: AxiosResponse): string | null {
-  if (response.data.statusCode === '000000') return null;
+  if (response.data.code === 200) return null;
   return response.data.message || '系统繁忙，请稍后再试';
 }
