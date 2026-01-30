@@ -12,17 +12,13 @@ import {
   listOpportunities,
   type Opportunity,
   type OpportunityListQuery,
-} from '../../../../api/opportunity';
-import GradientScreenContainer from '../../../../components/GradientScreenContainer';
-import {
-  ListEmpty,
-  ListFooter,
-  ListHeader,
-} from '../../../../components/list';
-import { goBack, useAppNavigation } from '../../../../navigation';
-import { colors } from '../../../../theme';
-import { logger } from '../../../../utils/logger';
-import { showToast } from '../../../../utils/toast';
+} from '@/api/opportunity';
+import GradientScreenContainer from '@/components/GradientScreenContainer';
+import { ListEmpty, ListFooter, ListHeader } from '@/components/list';
+import { goBack, useAppNavigation } from '@/navigation';
+import { colors } from '@/theme';
+import { logger } from '@/utils/logger';
+import { showToast } from '@/utils/toast';
 
 const PAGE_SIZE = 20;
 const STAGE_OPTIONS = [

@@ -319,11 +319,12 @@ export default function Workbench() {
         todoApi.queryTodoList({ todoStatus: 0, pageNum: 1, pageSize: 1 }).catch(() => ({ total: 0 })),
       ]);
       setLeadStats(stats ?? null);
+      const todoTotal = todoRes && typeof todoRes === 'object' && 'total' in todoRes ? (todoRes as { total?: number | string }).total : undefined;
       const totalCount =
-        typeof todoRes?.total === 'number'
-          ? todoRes.total
-          : typeof (todoRes as { total?: string })?.total === 'string'
-            ? parseInt((todoRes as { total: string }).total, 10)
+        typeof todoTotal === 'number'
+          ? todoTotal
+          : typeof todoTotal === 'string'
+            ? parseInt(todoTotal, 10)
             : 0;
       setTodoCount(Number.isNaN(totalCount) ? 0 : totalCount);
     } catch {

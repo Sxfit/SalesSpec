@@ -2165,6 +2165,8 @@ export default function ApprovalDetailScreen() {
     );
   }
 
+  const detail = approvalDetail!;
+
   return (
     <GradientScreenContainer>
       <View className="flex-1">
@@ -2176,18 +2178,18 @@ export default function ApprovalDetailScreen() {
           <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm mt-4">
             <View className="flex-row mb-3">
               <View className="flex-1 mr-2">
-                <InfoItem label="审批类型" value={translateApprovalType(approvalDetail.approvalType)} />
+                <InfoItem label="审批类型" value={translateApprovalType(detail.approvalType)} />
               </View>
               <View className="flex-1 ml-2">
-                <InfoItem label="审批单号" value={approvalDetail.approvalNo} />
+                <InfoItem label="审批单号" value={detail.approvalNo} />
               </View>
             </View>
             <View className="flex-row">
               <View className="flex-1 mr-2">
-                <InfoItem label="创建人" value={approvalDetail.createdUser} />
+                <InfoItem label="创建人" value={detail.createdUser} />
               </View>
               <View className="flex-1 ml-2">
-                <InfoItem label="创建时间" value={formatDateTime(approvalDetail.createdTime)} />
+                <InfoItem label="创建时间" value={formatDateTime(detail.createdTime)} />
               </View>
             </View>
           </View>
@@ -2207,7 +2209,7 @@ export default function ApprovalDetailScreen() {
           )}
 
           {/* 审批流程部分 */}
-          {approvalDetail.flowList && approvalDetail.flowList.length > 0 && (
+          {detail.flowList && detail.flowList.length > 0 && (
             <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">
               {/* 标题 */}
               <View className="flex-row items-center mb-4">
@@ -2216,7 +2218,7 @@ export default function ApprovalDetailScreen() {
               </View>
 
               {/* 流程列表 */}
-              {approvalDetail.flowList.map((flow, index) => {
+              {detail.flowList.map((flow, index) => {
                 // 使用更唯一的 key：组合 approvalStep、approvalEmp、createdTime 和 index
                 // 确保即使 approvalStep 相同，key 也是唯一的
                 const flowKey = flow.approvalStep 
@@ -2226,7 +2228,7 @@ export default function ApprovalDetailScreen() {
                   <ApprovalFlowItem
                     key={flowKey}
                     flow={flow}
-                    isLast={index === approvalDetail.flowList!.length - 1}
+                    isLast={index === detail.flowList!.length - 1}
                   />
                 );
               })}

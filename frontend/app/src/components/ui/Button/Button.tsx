@@ -12,14 +12,14 @@ import {
   Text,
   TextStyle,
   View,
-  ViewStyle
+  ViewStyle,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming
+  withTiming,
 } from 'react-native-reanimated';
 import { colors, spacing } from '../../../theme';
 import { cn, getButtonBaseStyles, getButtonSizeStyles, getButtonTextStyles } from '../../../utils/styles';

@@ -403,7 +403,7 @@ export default function InvoiceDetailScreen() {
                       fileCache: true,
                     })
                       .fetch('GET', url, {
-                        //some headers ..
+                        // some headers ..
                       })
                       .then(res => {
                         // the temp file path

@@ -592,7 +592,7 @@ export default function OrderManagementFormScreen() {
    */
   const calculateAmounts = useCallback((
     products: OrderProduct[] | undefined,
-    packageProducts: PackageProduct[] | undefined
+    packageProducts: PackageProduct[] | undefined,
   ) => {
     if ((!products || products.length === 0) && (!packageProducts || packageProducts.length === 0)) {
       return { orderAmount: 0, reallyAmount: 0, discountAmount: 0 };

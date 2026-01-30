@@ -261,7 +261,7 @@ export default function OpenCustomerSelectorScreen({ route }: CustomerSelectorPr
         const response = await tenantApi.getCustomerListForOrder(params);
 
         const list = response;
-        const totalCount = parseTotal(response.length|| 0);
+        const totalCount = parseTotal(response.length || 0);
 
         if (isRefresh || page === 1) {
           setData(list);

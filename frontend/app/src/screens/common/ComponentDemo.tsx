@@ -36,7 +36,7 @@ import {
   Slider,
   StatCard,
   Tabs,
-  Tooltip
+  Tooltip,
 } from '../../components/ui';
 import { colors, spacing } from '../../theme';
 

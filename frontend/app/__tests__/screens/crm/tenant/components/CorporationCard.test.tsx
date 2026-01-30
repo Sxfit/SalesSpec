@@ -42,7 +42,7 @@ describe('CorporationCard', () => {
   describe('基础渲染', () => {
     it('应该正确渲染租户卡片', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText('测试租户')).toBeTruthy();
@@ -50,7 +50,7 @@ describe('CorporationCard', () => {
 
     it('应该显示租户编码', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText(/编码.*TEST001/)).toBeTruthy();
@@ -58,7 +58,7 @@ describe('CorporationCard', () => {
 
     it('应该显示OM ID', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText(/ID.*OM123/)).toBeTruthy();
@@ -68,7 +68,7 @@ describe('CorporationCard', () => {
   describe('服务类型徽章', () => {
     it('应该显示正式租户徽章', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={{ ...mockCorporation, serviceType: 1 }} onPress={() => {}} />
+        <CorporationCard item={{ ...mockCorporation, serviceType: 1 }} onPress={() => {}} />,
       );
 
       expect(getByText('正式')).toBeTruthy();
@@ -76,7 +76,7 @@ describe('CorporationCard', () => {
 
     it('应该显示试用租户徽章', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={{ ...mockCorporation, serviceType: 2 }} onPress={() => {}} />
+        <CorporationCard item={{ ...mockCorporation, serviceType: 2 }} onPress={() => {}} />,
       );
 
       expect(getByText('试用')).toBeTruthy();
@@ -84,7 +84,7 @@ describe('CorporationCard', () => {
 
     it('应该显示测试租户徽章', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={{ ...mockCorporation, serviceType: 3 }} onPress={() => {}} />
+        <CorporationCard item={{ ...mockCorporation, serviceType: 3 }} onPress={() => {}} />,
       );
 
       expect(getByText('测试')).toBeTruthy();
@@ -94,7 +94,7 @@ describe('CorporationCard', () => {
   describe('启用状态徽章', () => {
     it('应该显示正常状态', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={{ ...mockCorporation, enableStatus: 1 }} onPress={() => {}} />
+        <CorporationCard item={{ ...mockCorporation, enableStatus: 1 }} onPress={() => {}} />,
       );
 
       expect(getByText('正常')).toBeTruthy();
@@ -102,7 +102,7 @@ describe('CorporationCard', () => {
 
     it('应该显示停用状态', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={{ ...mockCorporation, enableStatus: 2 }} onPress={() => {}} />
+        <CorporationCard item={{ ...mockCorporation, enableStatus: 2 }} onPress={() => {}} />,
       );
 
       expect(getByText('停用')).toBeTruthy();
@@ -112,7 +112,7 @@ describe('CorporationCard', () => {
   describe('客户和销售信息', () => {
     it('应该显示客户名称', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText('测试客户')).toBeTruthy();
@@ -120,7 +120,7 @@ describe('CorporationCard', () => {
 
     it('应该显示销售人员', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText('张三')).toBeTruthy();
@@ -128,7 +128,7 @@ describe('CorporationCard', () => {
 
     it('应该显示销售组织', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText('销售组织A')).toBeTruthy();
@@ -138,7 +138,7 @@ describe('CorporationCard', () => {
   describe('地址信息', () => {
     it('应该正确解析并显示地址', () => {
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={() => {}} />
+        <CorporationCard item={mockCorporation} onPress={() => {}} />,
       );
 
       expect(getByText(/北京市/)).toBeTruthy();
@@ -149,7 +149,7 @@ describe('CorporationCard', () => {
     it('应该响应点击事件', () => {
       const onPress = jest.fn();
       const { getByText } = renderWithTheme(
-        <CorporationCard item={mockCorporation} onPress={onPress} />
+        <CorporationCard item={mockCorporation} onPress={onPress} />,
       );
 
       const card = getByText('测试租户').parent;
@@ -170,7 +170,7 @@ describe('CorporationCard', () => {
             serviceType: 1,
           }}
           onPress={() => {}}
-        />
+        />,
       );
 
       // 应该显示未知租户
@@ -186,7 +186,7 @@ describe('CorporationCard', () => {
             serviceType: 1,
           }}
           onPress={() => {}}
-        />
+        />,
       );
 
       expect(getByText('备用名称')).toBeTruthy();

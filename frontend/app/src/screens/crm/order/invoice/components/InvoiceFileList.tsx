@@ -54,7 +54,7 @@ export default function InvoiceFileList({ files, invoiceMethod }: InvoiceFileLis
       fileCache: true,
     })
       .fetch('GET', url, {
-        //some headers ..
+        // some headers ..
       })
       .then(res => {
         showToast('文件保存成功');

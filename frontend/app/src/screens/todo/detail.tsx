@@ -221,7 +221,7 @@ export default function TodoDetailScreen() {
    */
   const handleComplete = useCallback(async () => {
     if (!todoId || !todoDetail) return;
-    if (todoDetail.todoStatus === 1) {
+    if (detail.todoStatus === 1) {
       showToast('该待办已完成');
       return;
     }
@@ -229,9 +229,9 @@ export default function TodoDetailScreen() {
     setCompleting(true);
     try {
       const params: CompleteTodoParams = {};
-      if (todoDetail.visitDetails) params.visitDetails = todoDetail.visitDetails;
-      if (todoDetail.cooperationIntent != null) params.cooperationIntent = String(todoDetail.cooperationIntent);
-      if (todoDetail.salesStage != null) params.salesStage = String(todoDetail.salesStage);
+      if (detail.visitDetails) params.visitDetails = detail.visitDetails;
+      if (detail.cooperationIntent != null) params.cooperationIntent = String(detail.cooperationIntent);
+      if (detail.salesStage != null) params.salesStage = String(detail.salesStage);
       await todoApi.completeTodo(Number(todoId), params);
       showToast('已标记完成');
       await fetchTodoDetail();
@@ -298,8 +298,9 @@ export default function TodoDetailScreen() {
     );
   }
 
-  const statusLabel = getTodoStatusLabel(todoDetail.todoStatus, todoDetail.todoProgress);
-  const statusColor = getTodoStatusColor(todoDetail.todoStatus, todoDetail.todoProgress);
+  const detail = todoDetail as ClueTodoCO;
+  const statusLabel = getTodoStatusLabel(detail.todoStatus, detail.todoProgress);
+  const statusColor = getTodoStatusColor(detail.todoStatus, detail.todoProgress);
 
   return (
     <GradientScreenContainer>
@@ -334,33 +335,33 @@ export default function TodoDetailScreen() {
 
             <View className="flex-row mb-3">
               <View className="flex-1 mr-2">
-                <InfoItem label="待办内容" value={todoDetail.todoContent} />
+                <InfoItem label="待办内容" value={detail.todoContent} />
               </View>
             </View>
 
             <View className="flex-row">
               <View className="flex-1 mr-2">
-                <InfoItem label="创建人" value={todoDetail.createdUser} />
+                <InfoItem label="创建人" value={detail.createdUser} />
               </View>
               <View className="flex-1 ml-2">
-                <InfoItem label="创建时间" value={formatDateTime(todoDetail.createdTime)} />
+                <InfoItem label="创建时间" value={formatDateTime(detail.createdTime)} />
               </View>
             </View>
 
-            {todoDetail.updatedUser && (
+            {detail.updatedUser && (
               <View className="flex-row">
                 <View className="flex-1 mr-2">
-                  <InfoItem label="更新人" value={todoDetail.updatedUser} />
+                  <InfoItem label="更新人" value={detail.updatedUser} />
                 </View>
                 <View className="flex-1 ml-2">
-                  <InfoItem label="更新时间" value={formatDateTime(todoDetail.updatedTime)} />
+                  <InfoItem label="更新时间" value={formatDateTime(detail.updatedTime)} />
                 </View>
               </View>
             )}
           </View>
 
           {/* 标记完成（仅未完成时显示） */}
-          {todoDetail.todoStatus !== 1 && (
+          {detail.todoStatus !== 1 && (
             <View className="mb-4">
               <TouchableOpacity
                 onPress={handleComplete}
@@ -387,60 +388,60 @@ export default function TodoDetailScreen() {
 
             <View className="flex-row">
               <View className="flex-1 mr-2">
-                <InfoItem label="开始时间" value={formatDateTime(todoDetail.startTime)} />
+                <InfoItem label="开始时间" value={formatDateTime(detail.startTime)} />
               </View>
               <View className="flex-1 ml-2">
-                <InfoItem label="结束时间" value={formatDateTime(todoDetail.endTime)} />
+                <InfoItem label="结束时间" value={formatDateTime(detail.endTime)} />
               </View>
             </View>
 
-            {todoDetail.visitTime && (
+            {detail.visitTime && (
               <View className="flex-row">
                 <View className="flex-1">
-                  <InfoItem label="拜访时间" value={formatDateTime(todoDetail.visitTime)} />
+                  <InfoItem label="拜访时间" value={formatDateTime(detail.visitTime)} />
                 </View>
               </View>
             )}
           </View>
 
           {/* 线索信息卡片 */}
-          {(todoDetail.clueBrandName || todoDetail.clueId || todoDetail.companyName || todoDetail.contactName || todoDetail.contactPhone) && (
+          {(detail.clueBrandName || detail.clueId || detail.companyName || detail.contactName || detail.contactPhone) && (
             <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">
               <View className="flex-row items-center mb-4">
                 <View className="w-1 h-5 bg-primary mr-2 rounded" />
                 <Text className="text-lg font-semibold text-text">线索信息</Text>
               </View>
 
-              {todoDetail.clueBrandName && (
+              {detail.clueBrandName && (
                 <View className="flex-row">
                   <View className="flex-1">
-                    <InfoItem label="品牌名称" value={todoDetail.clueBrandName} />
+                    <InfoItem label="品牌名称" value={detail.clueBrandName} />
                   </View>
                 </View>
               )}
 
               <View className="flex-row">
-                {todoDetail.clueId && (
+                {detail.clueId && (
                   <View className="flex-1 mr-2">
-                    <InfoItem label="线索ID" value={String(todoDetail.clueId)} />
+                    <InfoItem label="线索ID" value={String(detail.clueId)} />
                   </View>
                 )}
-                {todoDetail.companyName && (
+                {detail.companyName && (
                   <View className="flex-1 ml-2">
-                    <InfoItem label="公司名称" value={todoDetail.companyName} />
+                    <InfoItem label="公司名称" value={detail.companyName} />
                   </View>
                 )}
               </View>
 
               <View className="flex-row">
-                {todoDetail.contactName && (
+                {detail.contactName && (
                   <View className="flex-1 mr-2">
-                    <InfoItem label="联系人" value={todoDetail.contactName} />
+                    <InfoItem label="联系人" value={detail.contactName} />
                   </View>
                 )}
-                {todoDetail.contactPhone && (
+                {detail.contactPhone && (
                   <View className="flex-1 ml-2">
-                    <InfoItem label="联系电话" value={todoDetail.contactPhone} />
+                    <InfoItem label="联系电话" value={detail.contactPhone} />
                   </View>
                 )}
               </View>
@@ -448,29 +449,29 @@ export default function TodoDetailScreen() {
           )}
 
           {/* 拜访信息卡片 */}
-          {(todoDetail.visitMethod || todoDetail.visitDetails) && (
+          {(detail.visitMethod || detail.visitDetails) && (
             <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">
               <View className="flex-row items-center mb-4">
                 <View className="w-1 h-5 bg-primary mr-2 rounded" />
                 <Text className="text-lg font-semibold text-text">拜访信息</Text>
               </View>
 
-              {todoDetail.visitMethod && (
+              {detail.visitMethod && (
                 <View className="mb-3">
-                  <InfoItem label="拜访形式" value={getVisitMethodLabel(todoDetail.visitMethod)} />
+                  <InfoItem label="拜访形式" value={getVisitMethodLabel(detail.visitMethod)} />
                 </View>
               )}
 
-              {todoDetail.visitDetails && (
+              {detail.visitDetails && (
                 <View className="mb-3">
-                  <InfoItem label="拜访详情" value={todoDetail.visitDetails} />
+                  <InfoItem label="拜访详情" value={detail.visitDetails} />
                 </View>
               )}
             </View>
           )}
 
           {/* 销售信息卡片 */}
-          {(todoDetail.cooperationIntent || todoDetail.salesStage) && (
+          {(detail.cooperationIntent || detail.salesStage) && (
             <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">
               <View className="flex-row items-center mb-4">
                 <View className="w-1 h-5 bg-primary mr-2 rounded" />
@@ -478,14 +479,14 @@ export default function TodoDetailScreen() {
               </View>
 
               <View className="flex-row">
-                {todoDetail.cooperationIntent && (
+                {detail.cooperationIntent && (
                   <View className="flex-1 mr-2">
-                    <InfoItem label="合作意向" value={getCooperationIntentLabel(todoDetail.cooperationIntent)} />
+                    <InfoItem label="合作意向" value={getCooperationIntentLabel(detail.cooperationIntent)} />
                   </View>
                 )}
-                {todoDetail.salesStage && (
+                {detail.salesStage && (
                   <View className="flex-1 ml-2">
-                    <InfoItem label="销售阶段" value={getSalesStageLabel(todoDetail.salesStage)} />
+                    <InfoItem label="销售阶段" value={getSalesStageLabel(detail.salesStage)} />
                   </View>
                 )}
               </View>
@@ -493,14 +494,14 @@ export default function TodoDetailScreen() {
           )}
 
           {/* 参与人信息卡片 */}
-          {todoDetail.participantsEmployeeList && todoDetail.participantsEmployeeList.length > 0 && (
+          {detail.participantsEmployeeList && detail.participantsEmployeeList.length > 0 && (
             <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">
               <View className="flex-row items-center mb-4">
                 <View className="w-1 h-5 bg-primary mr-2 rounded" />
                 <Text className="text-lg font-semibold text-text">参与人</Text>
               </View>
 
-              {todoDetail.participantsEmployeeList.map((employee, index) => (
+              {detail.participantsEmployeeList.map((employee, index) => (
                 <View key={index} className="mb-3 last:mb-0">
                   <View className="flex-row">
                     <View className="flex-1 mr-2">
@@ -524,7 +525,7 @@ export default function TodoDetailScreen() {
                       </View>
                     </View>
                   )}
-                  {index < todoDetail.participantsEmployeeList!.length - 1 && (
+                  {index < detail.participantsEmployeeList!.length - 1 && (
                     <View className="h-px bg-gray-200 my-3" />
                   )}
                 </View>
@@ -533,7 +534,7 @@ export default function TodoDetailScreen() {
           )}
 
           {/* 其他信息卡片 */}
-          {(todoDetail.belongEmployeeCode || todoDetail.followEmployeeCode) && (
+          {(detail.belongEmployeeCode || detail.followEmployeeCode) && (
             <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">
               <View className="flex-row items-center mb-4">
                 <View className="w-1 h-5 bg-primary mr-2 rounded" />
@@ -541,22 +542,22 @@ export default function TodoDetailScreen() {
               </View>
 
               <View className="flex-row">
-                {todoDetail.belongEmployeeCode && (
+                {detail.belongEmployeeCode && (
                   <View className="flex-1 mr-2">
-                    <InfoItem label="归属人员工编号" value={todoDetail.belongEmployeeCode} />
+                    <InfoItem label="归属人员工编号" value={detail.belongEmployeeCode} />
                   </View>
                 )}
-                {todoDetail.followEmployeeCode && (
+                {detail.followEmployeeCode && (
                   <View className="flex-1 ml-2">
-                    <InfoItem label="跟进员工编号" value={todoDetail.followEmployeeCode} />
+                    <InfoItem label="跟进员工编号" value={detail.followEmployeeCode} />
                   </View>
                 )}
               </View>
 
-              {todoDetail.todoFollowRecordId && (
+              {detail.todoFollowRecordId && (
                 <View className="flex-row">
                   <View className="flex-1">
-                    <InfoItem label="待办跟进记录ID" value={String(todoDetail.todoFollowRecordId)} />
+                    <InfoItem label="待办跟进记录ID" value={String(detail.todoFollowRecordId)} />
                   </View>
                 </View>
               )}

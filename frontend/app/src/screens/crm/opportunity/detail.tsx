@@ -7,16 +7,16 @@ import { Icon } from '@rneui/themed';
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { getOpportunityDetail, type Opportunity } from '../../../../api/opportunity';
-import GradientScreenContainer from '../../../../components/GradientScreenContainer';
-import { goBack, useAppNavigation } from '../../../../navigation';
-import { colors } from '../../../../theme';
-import { logger } from '../../../../utils/logger';
-import { showToast } from '../../../../utils/toast';
+import { getOpportunityDetail, type Opportunity } from '@/api/opportunity';
+import GradientScreenContainer from '@/components/GradientScreenContainer';
+import { goBack, useAppNavigation } from '@/navigation';
+import { colors } from '@/theme';
+import { logger } from '@/utils/logger';
+import { showToast } from '@/utils/toast';
 
 interface RouteParams {
-  opportunityId?: string;
-  id?: string;
+  opportunityId?: string | number;
+  id?: string | number;
 }
 
 function InfoRow({ label, value }: { label: string; value: string | number | undefined | null }) {
@@ -32,8 +32,13 @@ function InfoRow({ label, value }: { label: string; value: string | number | und
 export default function OpportunityDetailScreen() {
   const route = useRoute();
   const navigation = useAppNavigation();
-  const params = (route.params as RouteParams) | undefined;
-  const opportunityId = params?.opportunityId ?? params?.id;
+  const params = route.params as RouteParams | undefined;
+  const opportunityId =
+    params?.opportunityId != null
+      ? String(params.opportunityId)
+      : params?.id != null
+        ? String(params.id)
+        : undefined;
 
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
   const [loading, setLoading] = useState(true);

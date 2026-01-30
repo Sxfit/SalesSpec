@@ -122,18 +122,18 @@ export function Badge({
       scale.value = withRepeat(
         withSequence(
           withTiming(1.1, { duration: 800 }),
-          withTiming(1, { duration: 800 })
+          withTiming(1, { duration: 800 }),
         ),
         -1,
-        true
+        true,
       );
       opacity.value = withRepeat(
         withSequence(
           withTiming(0.7, { duration: 800 }),
-          withTiming(1, { duration: 800 })
+          withTiming(1, { duration: 800 }),
         ),
         -1,
-        true
+        true,
       );
     }
   }, [pulse, scale, opacity]);

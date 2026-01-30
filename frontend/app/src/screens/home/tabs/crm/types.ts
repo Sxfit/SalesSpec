@@ -22,6 +22,7 @@ export type MenuRouteName =
   | 'HardwareShipmentList'
   | 'PlanManagementList'
   | 'ContractManagementList'
+  | 'OpportunityList'
   | 'LiquidationRecordsList'
   | 'LiquidationRulesList'
   | 'MerchantRebateRulesList'

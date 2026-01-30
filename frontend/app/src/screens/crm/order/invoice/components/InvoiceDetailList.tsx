@@ -53,7 +53,7 @@ export default function InvoiceDetailList({ details, countryMap }: InvoiceDetail
       { key: 'purchaseQuantity', title: '购买数量', width: wp(12), align: 'right' },
       { key: 'currentQuantity', title: '本次开票数量', width: wp(14), align: 'right' },
     ],
-    []
+    [],
   );
 
   // 计算总宽度
