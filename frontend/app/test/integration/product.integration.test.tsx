@@ -3,11 +3,9 @@
  * 测试产品分类、产品类型、产品管理的完整业务流程
  */
 
-import type {
-    ProductClassifyData,
-    ProductInstanceData,
-} from '../../src/api/productClassify';
+import type { ProductClassifyData } from '../../src/api/productClassify';
 import { productClassifyApi } from '../../src/api/productClassify';
+import type { ProductInstanceData } from '../../src/api/productInstance';
 import { productInstanceApi } from '../../src/api/productInstance';
 import type { ProductTypeData as ProductTypeDataType } from '../../src/api/productType';
 import { productTypeApi } from '../../src/api/productType';
@@ -77,15 +75,15 @@ describe('产品模块集成测试', () => {
     test('应该能够查询、更新和删除产品', async () => {
       // 1. 查询产品分类列表
       (post as jest.Mock).mockResolvedValueOnce({
+        page: { pageNo: 1, pageSize: 10, total: 1, pageCount: 1 },
         list: [
           { id: '1', classifyName: '分类1', classifyCode: 'CODE1' },
         ],
-        total: 1,
       });
 
       const classifyList = await productClassifyApi.searchProductClassifyPage({
         pageNo: 1,
-        pageSize: 10,
+        limit: 10,
       });
       expect(classifyList.list).toHaveLength(1);
 
@@ -209,15 +207,18 @@ describe('产品模块集成测试', () => {
     });
 
     test('应该正确处理空数据', async () => {
-      (post as jest.Mock).mockResolvedValueOnce({ list: [], total: 0 });
+      (post as jest.Mock).mockResolvedValueOnce({
+        list: [],
+        page: { pageNo: 1, pageSize: 10, total: 0, pageCount: 0 },
+      });
 
       const result = await productClassifyApi.searchProductClassifyPage({
         pageNo: 1,
-        pageSize: 10,
+        limit: 10,
       });
 
       expect(result.list).toHaveLength(0);
-      expect(result.total).toBe(0);
+      expect(result.page.total).toBe(0);
     });
   });
 });

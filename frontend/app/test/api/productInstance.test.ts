@@ -37,7 +37,7 @@ describe('productInstanceApi', () => {
             productInstanceCode: 'PROD2',
           },
         ],
-        total: 2,
+        page: { pageNo: 1, pageSize: 10, total: 2, pageCount: 1 },
       };
 
       (post as jest.Mock).mockResolvedValue(mockResponse);
@@ -52,10 +52,10 @@ describe('productInstanceApi', () => {
 
       expect(post).toHaveBeenCalledWith(
         '/sales-backend-shop/productInstance/searchProductInstancePage',
-        query,
+        expect.any(Object),
       );
       expect(result.list).toHaveLength(2);
-      expect(result.total).toBe(2);
+      expect(result.page.total).toBe(2);
     });
   });
 

@@ -25,18 +25,18 @@ describe('productTypeApi', () => {
   describe('searchProductTypePage', () => {
     it('应该正确调用分页查询接口', async () => {
       const mockResponse = {
+        page: { pageNo: 1, pageSize: 10, total: 2, pageCount: 1 },
         list: [
           { id: '1', productTypeName: '类型1', productTypeCode: 'TYPE1' },
           { id: '2', productTypeName: '类型2', productTypeCode: 'TYPE2' },
         ],
-        total: 2,
       };
 
       (post as jest.Mock).mockResolvedValue(mockResponse);
 
       const query: ProductTypePageQuery = {
         pageNo: 1,
-        pageSize: 10,
+        limit: 10,
         productTypeName: '测试',
       };
 
@@ -47,7 +47,7 @@ describe('productTypeApi', () => {
         query,
       );
       expect(result.list).toHaveLength(2);
-      expect(result.total).toBe(2);
+      expect(result.page.total).toBe(2);
     });
   });
 
