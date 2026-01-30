@@ -184,8 +184,8 @@ function LeadSources() {
 
       const res = await ajax.get<PageResult<LeadSourceEntity>>(
         '/lead-sources/page',
-        {
-          params,
+        params, {
+
           setLoading,
         },
       );

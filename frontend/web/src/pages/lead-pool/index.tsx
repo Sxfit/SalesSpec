@@ -1,38 +1,38 @@
 import { ajax } from '@/api';
 import { commonPagination } from '@/commons';
 import {
-    AddButton,
-    DeleteButton,
-    ResetButton,
-    SearchButton,
+  AddButton,
+  DeleteButton,
+  ResetButton,
+  SearchButton,
 } from '@/components';
 import { CONFIG } from '@/config';
 import { config } from '@/config-hoc';
 import {
-    DownloadOutlined,
-    FileSearchOutlined,
-    FormOutlined,
-    UploadOutlined,
+  DownloadOutlined,
+  FileSearchOutlined,
+  FormOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 import {
-    AutoGrid,
-    FormItem,
-    Operator,
-    PageContent,
-    Table,
+  AutoGrid,
+  FormItem,
+  Operator,
+  PageContent,
+  Table,
 } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
 import type { TableProps, UploadProps } from 'antd';
 import {
-    Button,
-    Card,
-    Form,
-    Input,
-    Modal,
-    Space,
-    Tag,
-    Upload,
-    message,
+  Button,
+  Card,
+  Form,
+  Input,
+  Modal,
+  Space,
+  Tag,
+  Upload,
+  message,
 } from 'antd';
 import type { Key } from 'react';
 import { useEffect, useState } from 'react';
@@ -185,8 +185,7 @@ function LeadPool() {
         size: options.pageSize || pageSize,
       };
 
-      const res = await ajax.get<PageResult<LeadEntity>>('/lead-pool/page', {
-        params,
+      const res = await ajax.get<PageResult<LeadEntity>>('/lead-pool/page', params, {
         setLoading,
       });
 

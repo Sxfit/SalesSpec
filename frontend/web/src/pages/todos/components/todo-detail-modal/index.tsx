@@ -3,12 +3,12 @@ import { config } from '@/config-hoc';
 import type { TodoEntity } from '@/pages/todos/types';
 import { Content } from '@ts-max/antd';
 import {
-    Button,
-    Descriptions,
-    type DescriptionsProps,
-    Modal,
-    type ModalProps,
-    Tag,
+  Button,
+  Descriptions,
+  type DescriptionsProps,
+  Modal,
+  type ModalProps,
+  Tag,
 } from 'antd';
 import { useEffect, useState } from 'react';
 
@@ -29,7 +29,7 @@ function TodoDetailModal(props: TodoDetailModalProps) {
   useEffect(() => {
     (async () => {
       if (!record?.id) return;
-      const res = await ajax.get<TodoEntity>(`/todo/${record.id}`, {
+      const res = await ajax.get<TodoEntity>(`/todo/${record.id}`, undefined, {
         setLoading,
       });
       setData(res.data || null);

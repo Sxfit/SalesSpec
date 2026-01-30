@@ -73,9 +73,10 @@ function AssignmentRuleEditModal(props: AssignmentRuleEditModalProps) {
       if (!isEdit) return;
       const res = await ajax.get<AssignmentRuleEntity>(
         `/assignment-rules/${record?.id}`,
+        undefined,
         {
           setLoading,
-        },
+        }
       );
       const data = res.data || ({} as AssignmentRuleEntity);
       const formValues: any = {

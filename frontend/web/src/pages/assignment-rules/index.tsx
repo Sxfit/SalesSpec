@@ -1,17 +1,17 @@
 import { ajax } from '@/api';
 import { commonPagination } from '@/commons';
 import {
-    AddButton,
-    DeleteButton,
-    ResetButton,
-    SearchButton,
+  AddButton,
+  DeleteButton,
+  ResetButton,
+  SearchButton,
 } from '@/components';
 import { config } from '@/config-hoc';
 import {
-    CheckCircleTwoTone,
-    CloseCircleTwoTone,
-    FileSearchOutlined,
-    FormOutlined,
+  CheckCircleTwoTone,
+  CloseCircleTwoTone,
+  FileSearchOutlined,
+  FormOutlined,
 } from '@ant-design/icons';
 import { AutoGrid, FormItem, Operator, PageContent, Table } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
@@ -220,10 +220,10 @@ function AssignmentRules() {
 
       const res = await ajax.get<PageResult<AssignmentRuleEntity>>(
         '/assignment-rules/page',
+        params,
         {
-          params,
           setLoading,
-        },
+        }
       );
 
       const pageData = res.data || ({} as PageResult<AssignmentRuleEntity>);

@@ -1,24 +1,24 @@
 import { ajax } from '@/api';
 import { commonPagination } from '@/commons';
 import {
-    AddButton,
-    ResetButton,
-    SearchButton,
+  AddButton,
+  ResetButton,
+  SearchButton,
 } from '@/components';
 import { config } from '@/config-hoc';
 import { useCurrentUser } from '@/hooks';
 import {
-    FileSearchOutlined,
-    FormOutlined,
-    RollbackOutlined,
-    UserOutlined,
+  FileSearchOutlined,
+  FormOutlined,
+  RollbackOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import {
-    AutoGrid,
-    FormItem,
-    Operator,
-    PageContent,
-    Table,
+  AutoGrid,
+  FormItem,
+  Operator,
+  PageContent,
+  Table,
 } from '@ts-max/antd';
 import { useFunction } from '@ts-max/hooks';
 import type { TableProps } from 'antd';
@@ -27,8 +27,8 @@ import type { Key } from 'react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    personalLeadDetailModal,
-    personalLeadEditModal,
+  personalLeadDetailModal,
+  personalLeadEditModal,
 } from './components';
 import s from './index.module.less';
 import type { PersonalLeadEntity, PersonalLeadStatistics } from './types';
@@ -205,10 +205,9 @@ function PersonalLeads() {
 
       const res = await ajax.get<PageResult<PersonalLeadEntity>>(
         '/personal-leads/page',
-        {
-          params,
-          setLoading,
-        },
+        params, {
+        setLoading,
+      },
       );
 
       const pageData = res.data || ({} as PageResult<PersonalLeadEntity>);
@@ -225,10 +224,10 @@ function PersonalLeads() {
   const loadStatistics = useFunction(async () => {
     const res = await ajax.get<PersonalLeadStatistics>(
       '/personal-leads/statistics',
-      {
-        params: { userId, deptId, isManager },
-        setLoading,
-      },
+      { userId, deptId, isManager }, {
+
+      setLoading,
+    },
     );
     setStatistics(res.data || statistics);
   });
@@ -241,9 +240,9 @@ function PersonalLeads() {
     const ids = selectedRowKeys as number[];
     await ajax.post(
       '/personal-leads/release',
-      ids,
+      { ids, userId, deptId, isManager },
       {
-        params: { userId, deptId, isManager },
+
         setLoading,
         successTip: '已释放回公海池',
       },

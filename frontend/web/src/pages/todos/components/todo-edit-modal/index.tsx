@@ -75,7 +75,7 @@ function TodoEditModal(props: TodoEditModalProps) {
   useEffect(() => {
     (async () => {
       if (!isEdit) return;
-      const res = await ajax.get<TodoEntity>(`/todo/${record?.id}`, {
+      const res = await ajax.get<TodoEntity>(`/todo/${record?.id}`, undefined, {
         setLoading,
       });
       const data = res.data || ({} as TodoEntity);

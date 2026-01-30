@@ -25,13 +25,12 @@ function TodoCompleteModal(props: TodoCompleteModalProps) {
 
     await ajax.post(
       `/todo/${todoId}/complete`,
-      {},
       {
-        params: {
-          cooperationIntent: values.cooperationIntent,
-          salesStage: values.salesStage,
-          visitDetails: values.visitDetails,
-        },
+        cooperationIntent: values.cooperationIntent,
+        salesStage: values.salesStage,
+        visitDetails: values.visitDetails,
+      },
+      {
         setLoading,
         successTip: '待办已完成！',
       },
