@@ -73,8 +73,17 @@ export interface ClueTodoCO {
 }
 
 /**
+ * 完成待办参数（可选，与主后端 /todo/{id}/complete 对接）
+ */
+export interface CompleteTodoParams {
+  cooperationIntent?: string;
+  salesStage?: string;
+  visitDetails?: string;
+}
+
+/**
  * 线索待办 API
- * 模块基础路径: /sales-bridge
+ * 模块基础路径: /sales-bridge（列表）；主后端 /todo（完成等）
  */
 export const todoApi = {
   /**
@@ -107,5 +116,20 @@ export const todoApi = {
     }
 
     return response as PaginationResponse<ClueTodoCO>;
+  },
+
+  /**
+   * 完成待办
+   * POST /todo/{id}/complete（主后端）
+   * @param id - 待办ID
+   * @param params - 可选：合作意向、销售阶段、访问详情
+   */
+  completeTodo: async (id: number | string, params?: CompleteTodoParams): Promise<void> => {
+    const searchParams = new URLSearchParams();
+    if (params?.cooperationIntent != null) searchParams.set('cooperationIntent', params.cooperationIntent);
+    if (params?.salesStage != null) searchParams.set('salesStage', params.salesStage);
+    if (params?.visitDetails != null) searchParams.set('visitDetails', params.visitDetails);
+    const query = searchParams.toString();
+    await client.post(`/todo/${id}/complete${query ? `?${query}` : ''}`);
   },
 };

@@ -30,6 +30,7 @@ const LoginScreen = lazy(() => import('../screens/user/Login'));
 const TodoScreen = lazy(() => import('../screens/todo'));
 const TodoDetailScreen = lazy(() => import('../screens/todo/detail'));
 const NotifyListScreen = lazy(() => import('../screens/user/notify/list'));
+const NotifyDetailScreen = lazy(() => import('../screens/user/notify/detail'));
 const MyTodoListScreen = lazy(() => import('../screens/user/todo/list'));
 const MyTaskListScreen = lazy(() => import('../screens/user/task/list'));
 const MyOverdueTaskListScreen = lazy(() => import('../screens/user/task/overdue/list'));
@@ -128,6 +129,7 @@ export interface RootStackParamList extends Record<string, object | undefined> {
   Todo: undefined;
   TodoDetail: { todoId?: string | number; id?: string | number } | undefined;
   NotifyList: undefined;
+  NotifyDetail: { item?: import('../api/notify').NotifyItem } | undefined;
   MyTodoList: undefined;
   MyTaskList: undefined;
   MyOverdueTaskList: undefined;
@@ -259,6 +261,12 @@ const RootStack = createNativeStackNavigator({
       screen: withSuspense(NotifyListScreen),
       options: {
         title: '我的通知',
+      },
+    },
+    NotifyDetail: {
+      screen: withSuspense(NotifyDetailScreen),
+      options: {
+        title: '通知详情',
       },
     },
     MyTodoList: {

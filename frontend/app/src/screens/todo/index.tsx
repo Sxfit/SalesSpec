@@ -351,6 +351,7 @@ export default function TodoScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeFilter, setActiveFilter] = useState<TodoFilter>('all');
+  const [listError, setListError] = useState(false);
   const isFirstRender = useRef(true);
 
   const pageSize = 20;
@@ -409,15 +410,22 @@ export default function TodoScreen() {
           : data.length + (response.list?.length || 0);
       setHasMore(currentListLength < (response.total || 0));
       setPageNum(page);
+      setListError(false);
     } catch (error) {
       logger.error('获取待办列表失败:', error);
       showToast('获取待办列表失败');
+      setListError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
       setLoadingMore(false);
     }
   });
+
+  const handleRetryList = useCallback(() => {
+    setListError(false);
+    fetchTodoList(1, true);
+  }, [fetchTodoList]);
 
   /**
    * 初始化加载
@@ -490,7 +498,35 @@ export default function TodoScreen() {
   return (
     <GradientScreenContainer>
       <View className="flex-1">
-        {/* 筛选栏 */}
+        {/* 状态筛选 Tab */}
+        <View className="px-4 pt-2 flex-row gap-2 mb-2">
+          {(
+            [
+              { label: '全部', value: 'all' as TodoFilter },
+              { label: '待办', value: 'pending' as TodoFilter },
+              { label: '已完成', value: 'completed' as TodoFilter },
+            ] as const
+          ).map(({ label, value }) => (
+            <TouchableOpacity
+              key={value}
+              onPress={() => setActiveFilter(value)}
+              className="px-3 py-1.5 rounded-full"
+              style={{
+                backgroundColor: activeFilter === value ? colors.primary : colors.white,
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+            >
+              <Text
+                className="text-sm font-medium"
+                style={{ color: activeFilter === value ? colors.white : colors.text }}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        {/* 筛选栏（总数与已办入口保留） */}
         <FilterBar
           totalCount={total}
           activeFilter={activeFilter}
@@ -524,11 +560,21 @@ export default function TodoScreen() {
             />
           }
           ListEmptyComponent={
-            <ListEmpty
-              isLoading={loading}
-              emptyText="暂无待办事项"
-              icon="clipboard-text-outline"
-            />
+            listError ? (
+              <TouchableOpacity
+                className="py-8 items-center"
+                onPress={handleRetryList}
+                activeOpacity={0.7}
+              >
+                <Text className="text-textLight">加载失败，点击重试</Text>
+              </TouchableOpacity>
+            ) : (
+              <ListEmpty
+                isLoading={refreshing || loading}
+                emptyText="暂无待办事项"
+                icon="clipboard-text-outline"
+              />
+            )
           }
         />
       </View>

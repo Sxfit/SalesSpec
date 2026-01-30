@@ -10,7 +10,7 @@ import {
     View,
 } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { todoApi, type ClueTodoCO, type Instant } from '../../api/todo';
+import { todoApi, type ClueTodoCO, type CompleteTodoParams, type Instant } from '../../api/todo';
 import GradientScreenContainer from '../../components/GradientScreenContainer';
 import { goBack, useAppNavigation } from '../../navigation';
 import { colors } from '../../theme';
@@ -171,6 +171,8 @@ export default function TodoDetailScreen() {
 
   const [todoDetail, setTodoDetail] = useState<ClueTodoCO | null>(null);
   const [loading, setLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
+  const [completing, setCompleting] = useState(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -181,8 +183,7 @@ export default function TodoDetailScreen() {
 
   /**
    * 获取待办详情
-   * 注意：API 文档中没有提供详情接口，这里需要从列表接口获取单个待办
-   * 或者如果后端提供了详情接口，可以在这里调用
+   * 通过列表接口查询并匹配 id
    */
   const fetchTodoDetail = useCallback(async () => {
     if (!todoId) {
@@ -193,28 +194,54 @@ export default function TodoDetailScreen() {
 
     try {
       setLoading(true);
-      // 由于 API 文档中没有详情接口，这里先通过列表接口查询
-      // 实际应该调用详情接口，例如：todoApi.getTodoDetail(todoId)
+      setDetailError(false);
       const response = await todoApi.queryTodoList({
         pageNum: 1,
-        pageSize: 1,
+        pageSize: 100,
       });
 
-      // 从列表中查找匹配的待办
       const todo = response.list?.find(item => item.id === Number(todoId));
       if (todo) {
         setTodoDetail(todo);
       } else {
-        showToast('待办信息不存在');
-        goBack();
+        setTodoDetail(null);
       }
     } catch (error) {
       logger.error('获取待办详情失败:', error);
       showToast('获取待办详情失败');
+      setDetailError(true);
+      setTodoDetail(null);
     } finally {
       setLoading(false);
     }
   }, [todoId]);
+
+  /**
+   * 标记完成
+   */
+  const handleComplete = useCallback(async () => {
+    if (!todoId || !todoDetail) return;
+    if (todoDetail.todoStatus === 1) {
+      showToast('该待办已完成');
+      return;
+    }
+
+    setCompleting(true);
+    try {
+      const params: CompleteTodoParams = {};
+      if (todoDetail.visitDetails) params.visitDetails = todoDetail.visitDetails;
+      if (todoDetail.cooperationIntent != null) params.cooperationIntent = String(todoDetail.cooperationIntent);
+      if (todoDetail.salesStage != null) params.salesStage = String(todoDetail.salesStage);
+      await todoApi.completeTodo(Number(todoId), params);
+      showToast('已标记完成');
+      await fetchTodoDetail();
+    } catch (error) {
+      logger.error('标记完成失败:', error);
+      showToast('标记完成失败，请重试');
+    } finally {
+      setCompleting(false);
+    }
+  }, [todoId, todoDetail, fetchTodoDetail]);
 
   useMount(() => {
     fetchTodoDetail();
@@ -232,24 +259,40 @@ export default function TodoDetailScreen() {
     );
   }
 
-  // 无数据状态
-  if (!todoDetail) {
+  // 无数据或加载失败状态
+  if (!todoDetail && !loading) {
     return (
       <GradientScreenContainer>
-        <View className="flex-1 items-center justify-center">
-          <Icon
-            name="alert-circle-outline"
-            type="material-community"
-            size={wp(15)}
-            color={colors.textLight}
-          />
-          <Text className="mt-4 text-base text-textLight">待办信息不存在</Text>
-          <TouchableOpacity
-            className="mt-4 bg-primary px-6 py-2 rounded"
-            onPress={() => goBack()}
-          >
-            <Text className="text-white text-base">返回</Text>
-          </TouchableOpacity>
+        <View className="flex-1 items-center justify-center px-8">
+          {detailError ? (
+            <>
+              <Text className="text-textLight text-center mb-4">加载失败，请重试</Text>
+              <TouchableOpacity
+                onPress={fetchTodoDetail}
+                className="px-6 py-3 rounded-lg"
+                style={{ backgroundColor: colors.primary }}
+                activeOpacity={0.8}
+              >
+                <Text className="text-white font-medium">重试</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <Icon
+                name="alert-circle-outline"
+                type="material-community"
+                size={wp(15)}
+                color={colors.textLight}
+              />
+              <Text className="mt-4 text-base text-textLight">待办信息不存在</Text>
+              <TouchableOpacity
+                className="mt-4 bg-primary px-6 py-2 rounded"
+                onPress={() => goBack()}
+              >
+                <Text className="text-white text-base">返回</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </GradientScreenContainer>
     );
@@ -315,6 +358,25 @@ export default function TodoDetailScreen() {
               </View>
             )}
           </View>
+
+          {/* 标记完成（仅未完成时显示） */}
+          {todoDetail.todoStatus !== 1 && (
+            <View className="mb-4">
+              <TouchableOpacity
+                onPress={handleComplete}
+                disabled={completing}
+                className="py-3 rounded-xl items-center"
+                style={{ backgroundColor: colors.primary }}
+                activeOpacity={0.8}
+              >
+                {completing ? (
+                  <ActivityIndicator size="small" color={colors.white} />
+                ) : (
+                  <Text className="text-white font-medium">标记完成</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
 
           {/* 时间信息卡片 */}
           <View className="bg-white rounded-2xl px-4 py-4 mb-4 shadow-sm">

@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } fro
 import {
   FlatList,
   RefreshControl,
+  Text,
   TouchableOpacity,
 } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -28,6 +29,7 @@ export default function NotifyListScreen() {
   const [data, setData] = useState<NotifyItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [listError, setListError] = useState(false);
 
   // 配置导航栏
   const headerLeft = useMemo(
@@ -63,6 +65,7 @@ export default function NotifyListScreen() {
 
     try {
       setLoading(true);
+      setListError(false);
 
       const list = await notifyApi.getNotifyList();
 
@@ -71,11 +74,17 @@ export default function NotifyListScreen() {
     } catch (error) {
       logger.error('获取通知列表失败:', error);
       showToast('获取通知列表失败');
+      setListError(true);
       return false;
     } finally {
       setLoading(false);
     }
   });
+
+  const handleRetryList = useCallback(() => {
+    setListError(false);
+    fetchNotifyList(true);
+  }, [fetchNotifyList]);
 
   /**
    * 下拉刷新
@@ -87,16 +96,14 @@ export default function NotifyListScreen() {
   });
 
   /**
-   * 处理通知项点击
+   * 处理通知项点击：进入通知详情
    */
-  const handleNotifyPress = useCallback((item: NotifyItem) => {
-    logger.debug('点击通知:', item);
-    // 可以根据业务类型和业务ID跳转到对应的详情页
-    // 例如：如果是实施工单，可以跳转到工单详情页
-    // if (item.bizType === 3 && item.bizId) {
-    //   navigate('OrderWorkDetail', { workOrderId: item.bizId });
-    // }
-  }, []);
+  const handleNotifyPress = useCallback(
+    (item: NotifyItem) => {
+      navigation.navigate('NotifyDetail', { item } as any);
+    },
+    [navigation],
+  );
 
   /**
    * 渲染通知项
@@ -107,11 +114,28 @@ export default function NotifyListScreen() {
   );
 
   /**
-   * 渲染空状态
+   * 渲染空状态（含加载失败重试）
    */
   const renderEmpty = useCallback(() => {
-    return <ListEmpty isLoading={loading} emptyText="暂无通知" icon="bell-outline" />;
-  }, [loading]);
+    if (listError) {
+      return (
+        <TouchableOpacity
+          className="py-8 items-center"
+          onPress={handleRetryList}
+          activeOpacity={0.7}
+        >
+          <Text className="text-textLight">加载失败，点击重试</Text>
+        </TouchableOpacity>
+      );
+    }
+    return (
+      <ListEmpty
+        isLoading={refreshing || loading}
+        emptyText="暂无消息"
+        icon="bell-outline"
+      />
+    );
+  }, [loading, refreshing, listError, handleRetryList]);
 
   /**
    * 初始加载
