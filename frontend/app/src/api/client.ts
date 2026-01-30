@@ -25,14 +25,18 @@ interface CustomRequestConfig extends InternalAxiosRequestConfig {
   hideLoading?: boolean;
   /** Loading 追踪标记（内部使用） */
   __shouldTrackLoading?: boolean;
+  /** 重试次数（网络错误时最多重试 1 次） */
+  __retryCount?: number;
 }
 
 /**
  * API 响应数据结构
+ * 兼容后端返回 message 或 msg
  */
 export interface ApiResponse<T = unknown> {
-  code: string;
+  code: string | number;
   msg?: string;
+  message?: string;
   data?: T;
 }
 
@@ -202,24 +206,26 @@ function handleSuccessResponse<T = unknown>(
     });
   }
 
-  const { code, data, msg } = response.data;
+  const { code, data, msg, message } = response.data;
+  const msgText = msg ?? message;
 
-  // 成功响应
-  if (code === API_ERROR_CODES.SUCCESS) {
+  // 成功响应（兼容后端数字 200 与字符串 '000'）
+  if (code === API_ERROR_CODES.SUCCESS || code === 200) {
     return data as T;
   }
 
   // 业务错误处理
-  handleBusinessError(code, msg);
+  handleBusinessError(code, msgText);
 
   return Promise.reject(response.data) as Promise<never>;
 }
 
 /**
- * 处理业务错误码
+ * 处理业务错误码（兼容后端数字 code）
  */
-function handleBusinessError(code: string, msg?: string): void {
-  switch (code) {
+function handleBusinessError(code: string | number, msg?: string): void {
+  const codeStr = String(code);
+  switch (codeStr) {
     case API_ERROR_CODES.SYSTEM_ERROR:
       showToast(msg || '系统异常');
       break;
@@ -230,7 +236,7 @@ function handleBusinessError(code: string, msg?: string): void {
     default:
       // 其他错误码
       showToast(msg || '请求失败');
-      logger.warn('Unknown API error code:', code, msg);
+      logger.warn('Unknown API error code:', codeStr, msg);
       break;
   }
 }
@@ -245,15 +251,26 @@ const HTTP_STATUS = {
 
 /**
  * 处理网络错误响应
+ * 对无响应的网络错误（如超时、断网）最多重试 1 次
  */
 function handleErrorResponse(error: AxiosError): Promise<AxiosError> {
   const customConfig = error?.config as CustomRequestConfig | undefined;
   loadingManager.trackEnd(customConfig);
 
+  // 请求已发出但无响应（超时、断网等）：最多重试 1 次
+  if (error.request && !error.response && customConfig) {
+    const retryCount = customConfig.__retryCount ?? 0;
+    if (retryCount < 1) {
+      customConfig.__retryCount = retryCount + 1;
+      return client.request(customConfig) as Promise<AxiosError>;
+    }
+  }
+
   // 服务器返回了错误状态码
   if (error.response) {
     const { status } = error.response;
-    const message = (error.response.data as ApiResponse)?.msg || `请求失败 (${status})`;
+    const msgOrMessage = (error.response.data as ApiResponse)?.msg ?? (error.response.data as ApiResponse)?.message;
+    const message = msgOrMessage ?? `请求失败 (${status})`;
 
     if (status === HTTP_STATUS.UNAUTHORIZED) {
       navigateToLoginThrottle();

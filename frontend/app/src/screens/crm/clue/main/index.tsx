@@ -6,7 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Icon, SearchBar } from '@rneui/themed';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { clueApi, type CluePersonal, type CluePersonalQuery } from '../../../../api/clue';
 import GradientScreenContainer from '../../../../components/GradientScreenContainer';
@@ -46,6 +46,8 @@ export default function ClueMainScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [statusFilter, setStatusFilter] = useState<number | undefined>(undefined); // 1 待处理 2 跟进中 3 已转化 undefined 全部
+  const [listError, setListError] = useState(false);
   const isFirstRender = useRef(true);
 
   // 配置导航栏
@@ -86,6 +88,7 @@ export default function ClueMainScreen() {
         const params: CluePersonalQuery = {
           pageNum: page,
           pageSize: PAGE_SIZE,
+          ...(statusFilter !== undefined && statusFilter !== null ? { status: statusFilter } : {}),
         };
 
         const cacheKey = page === 1 ? `clue-personal-list:${JSON.stringify(params)}` : null;
@@ -136,17 +139,23 @@ export default function ClueMainScreen() {
         setData(prev => (isRefresh || page === 1 ? filteredData : [...prev, ...filteredData]));
         setHasMore(newData.length >= PAGE_SIZE && page * PAGE_SIZE < totalCount);
         setPageNum(page);
-
+        setListError(false);
         setLoading(false);
         return true;
       } catch (error) {
         logger.error('获取线索列表失败:', error);
         showToast('获取线索列表失败');
+        setListError(true);
         setLoading(false);
         return false;
       }
     },
   );
+
+  const handleRetryList = useCallback(() => {
+    setListError(false);
+    fetchClueList({ page: 1, isRefresh: true });
+  }, [fetchClueList]);
 
   /**
    * 下拉刷新
@@ -199,6 +208,16 @@ export default function ClueMainScreen() {
     handleSearch();
   }, [handleSearch]);
 
+  // 状态筛选变化时重新加载第一页
+  useEffect(() => {
+    if (!isFirstRender.current) {
+      setData([]);
+      setPageNum(1);
+      fetchClueList({ page: 1, isRefresh: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter]);
+
   /**
    * 渲染列表项
    */
@@ -236,18 +255,27 @@ export default function ClueMainScreen() {
   );
 
   /**
-   * 渲染空状态
+   * 渲染空状态（含加载失败重试）
    */
   const renderEmpty = useCallback(
-    () => (
-      <ListEmpty
-        searchText={searchText}
-        isLoading={refreshing || loading}
-        emptyText="暂无线索数据"
-        searchEmptyText="未找到相关线索"
-      />
-    ),
-    [searchText, refreshing, loading],
+    () =>
+      listError ? (
+        <TouchableOpacity
+          className="py-8 items-center"
+          onPress={handleRetryList}
+          activeOpacity={0.7}
+        >
+          <Text className="text-textLight">加载失败，点击重试</Text>
+        </TouchableOpacity>
+      ) : (
+        <ListEmpty
+          searchText={searchText}
+          isLoading={refreshing || loading}
+          emptyText="暂无线索数据"
+          searchEmptyText="未找到相关线索"
+        />
+      ),
+    [searchText, refreshing, loading, listError, handleRetryList],
   );
 
   // 页面获得焦点时加载初始数据
@@ -264,6 +292,29 @@ export default function ClueMainScreen() {
   return (
     <GradientScreenContainer>
       <View className="flex-1">
+        {/* 状态筛选 */}
+        <View className="px-4 pt-2 flex-row gap-2 mb-2">
+          {[
+            { label: '全部', value: undefined },
+            { label: '待处理', value: 1 },
+            { label: '跟进中', value: 2 },
+            { label: '已转化', value: 3 },
+          ].map(({ label, value }) => {
+            const active = statusFilter === value;
+            return (
+              <TouchableOpacity
+                key={label}
+                onPress={() => setStatusFilter(value)}
+                className={`px-3 py-2 rounded-lg ${active ? 'bg-primary' : 'bg-white'}`}
+                activeOpacity={0.7}
+              >
+                <Text className={`text-sm font-medium ${active ? 'text-white' : 'text-text'}`}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
         {/* 搜索栏 */}
         <View className="px-4 pt-2 pb-2">
           <SearchBar

@@ -4,13 +4,23 @@
 import { useRoute } from '@react-navigation/native';
 import { Divider, Icon } from '@rneui/themed';
 import { useMemoizedFn } from 'ahooks';
-import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { clueApi, type CluePersonal } from '../../../../api/clue';
+import { convertFromLeads } from '../../../../api/customerConvert';
 import GradientScreenContainer from '../../../../components/GradientScreenContainer';
 import { goBack, useAppNavigation } from '../../../../navigation';
 import { colors } from '../../../../theme';
+import { memoryCache } from '../../../../utils/cache';
 import { formatDate, formatDateTime } from '../../../../utils/date';
 import { logger } from '../../../../utils/logger';
 import { showToast } from '../../../../utils/toast';
@@ -116,6 +126,10 @@ export default function ClueDetailScreen() {
 
   const [clue, setClue] = useState<CluePersonal | null>(initialClue || null);
   const [loading, setLoading] = useState(!initialClue);
+  const [detailError, setDetailError] = useState(false);
+  const [convertVisible, setConvertVisible] = useState(false);
+  const [convertCustomerName, setConvertCustomerName] = useState('');
+  const [convertSubmitting, setConvertSubmitting] = useState(false);
 
   /**
    * 编辑线索
@@ -153,22 +167,33 @@ export default function ClueDetailScreen() {
   }, [navigation, handleEdit]);
 
   /**
-   * 获取线索详情
+   * 获取线索详情（可选短期缓存）
    */
   useEffect(() => {
     if (!clueId || initialClue) {
-      // 如果没有 clueId 或者已经有初始数据，不需要请求
+      return;
+    }
+
+    const cacheKey = `clue-detail:${clueId}`;
+    const cached = memoryCache.get<CluePersonal>(cacheKey);
+    if (cached) {
+      setClue(cached);
+      setLoading(false);
+      setDetailError(false);
       return;
     }
 
     const fetchClueDetail = async () => {
       setLoading(true);
+      setDetailError(false);
       try {
         const response = await clueApi.getCluePersonalDetail(clueId);
         setClue(response);
+        memoryCache.set(cacheKey, response, 5 * 60 * 1000);
       } catch (error) {
         logger.error('获取线索详情失败:', error);
         showToast('获取线索详情失败');
+        setDetailError(true);
       } finally {
         setLoading(false);
       }
@@ -176,6 +201,57 @@ export default function ClueDetailScreen() {
 
     fetchClueDetail();
   }, [clueId, initialClue]);
+
+  const retryDetail = useCallback(() => {
+    if (!clueId) return;
+    setDetailError(false);
+    setLoading(true);
+    clueApi
+      .getCluePersonalDetail(clueId)
+      .then(res => {
+        setClue(res);
+        memoryCache.set(`clue-detail:${clueId}`, res, 5 * 60 * 1000);
+      })
+      .catch(() => {
+        showToast('获取线索详情失败');
+        setDetailError(true);
+      })
+      .finally(() => setLoading(false));
+  }, [clueId]);
+
+  const openConvert = useCallback(() => {
+    const name = clue?.brandName || clue?.companyName || '';
+    setConvertCustomerName(name);
+    setConvertVisible(true);
+  }, [clue]);
+
+  const submitConvert = useMemoizedFn(async () => {
+    const name = convertCustomerName?.trim();
+    if (!name) {
+      showToast('请输入客户名称');
+      return;
+    }
+    if (!clue?.id) {
+      showToast('线索信息异常');
+      return;
+    }
+    setConvertSubmitting(true);
+    try {
+      const customer = await convertFromLeads({
+        leadIds: [Number(clue.id)],
+        customerName: name,
+        ownerName: clue.belongEmployeeName ?? undefined,
+      });
+      setConvertVisible(false);
+      showToast('转化成功');
+      (navigation as any).navigate('CustomerDetail', { customerId: customer.id, id: customer.id });
+    } catch (error) {
+      logger.error('线索转化失败:', error);
+      showToast('转化失败，请稍后重试');
+    } finally {
+      setConvertSubmitting(false);
+    }
+  });
 
   // 加载状态
   if (loading) {
@@ -189,12 +265,22 @@ export default function ClueDetailScreen() {
     );
   }
 
-  // 无数据状态
+  // 无数据状态或加载失败
   if (!clue) {
     return (
       <GradientScreenContainer>
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-textLight">暂无数据</Text>
+        <View className="flex-1 items-center justify-center px-4">
+          {detailError ? (
+            <TouchableOpacity
+              onPress={retryDetail}
+              className="py-3 px-4 rounded-lg bg-primary"
+              activeOpacity={0.7}
+            >
+              <Text className="text-white">加载失败，点击重试</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text className="text-textLight">暂无数据</Text>
+          )}
         </View>
       </GradientScreenContainer>
     );
@@ -277,7 +363,67 @@ export default function ClueDetailScreen() {
             <InfoRow label="更新人" value={clue.updatedUser} />
           </View>
         )}
+
+        {/* 转化为客户入口（非已转化状态可显示） */}
+        {clue.status !== 3 && (
+          <TouchableOpacity
+            className="bg-primary rounded-2xl py-4 mb-8 items-center shadow-sm"
+            onPress={openConvert}
+            activeOpacity={0.7}
+          >
+            <Text className="text-white font-semibold text-base">转化为客户</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
+
+      {/* 转化为客户弹窗 */}
+      <Modal
+        visible={convertVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !convertSubmitting && setConvertVisible(false)}
+      >
+        <TouchableOpacity
+          className="flex-1 bg-black/50 justify-center px-6"
+          activeOpacity={1}
+          onPress={() => !convertSubmitting && setConvertVisible(false)}
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={e => e.stopPropagation()}
+            className="bg-white rounded-2xl p-5"
+          >
+            <Text className="text-lg font-semibold text-text mb-4">转化为客户</Text>
+            <Text className="text-sm text-textLight mb-2">客户名称</Text>
+            <TextInput
+              className="border border-gray-300 rounded-xl px-4 py-3 text-base text-text mb-4"
+              placeholder="请输入客户名称"
+              value={convertCustomerName}
+              onChangeText={setConvertCustomerName}
+              editable={!convertSubmitting}
+            />
+            <View className="flex-row gap-3">
+              <TouchableOpacity
+                className="flex-1 py-3 rounded-xl bg-gray-200 items-center"
+                onPress={() => !convertSubmitting && setConvertVisible(false)}
+                disabled={convertSubmitting}
+              >
+                <Text className="text-text">取消</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="flex-1 py-3 rounded-xl bg-primary items-center"
+                onPress={submitConvert}
+                disabled={convertSubmitting}
+                activeOpacity={0.7}
+              >
+                <Text className="text-white font-medium">
+                  {convertSubmitting ? '提交中…' : '确认转化'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </GradientScreenContainer>
   );
 }

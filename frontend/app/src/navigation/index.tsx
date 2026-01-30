@@ -118,6 +118,8 @@ const OpenProductSelectorScreen = lazy(() => import('../screens/crm/tenant/main/
 // const TenantShopFormScreen = lazy(() => import('../screens/crm/tenant/shop/form'));
 const ChannelStatisticsScreen = lazy(() => import('../screens/clue/channel-statistics/index'));
 const FunnelAnalysisScreen = lazy(() => import('../screens/clue/funnel-analysis/index'));
+const OpportunityListScreen = lazy(() => import('../screens/crm/opportunity/index'));
+const OpportunityDetailScreen = lazy(() => import('../screens/crm/opportunity/detail'));
 
 export interface RootStackParamList extends Record<string, object | undefined> {
   SplashScreen: undefined;
@@ -218,6 +220,8 @@ export interface RootStackParamList extends Record<string, object | undefined> {
   TenantShopList: undefined;
   ShopDetail: { shopId?: string; id?: string; shop?: any } | undefined;
   FunnelAnalysis: undefined;
+  OpportunityList: undefined;
+  OpportunityDetail: { opportunityId?: string; id?: string } | undefined;
 }
 
 const RootStack = createNativeStackNavigator({
@@ -792,6 +796,18 @@ const RootStack = createNativeStackNavigator({
       screen: withSuspense(FunnelAnalysisScreen),
       options: {
         title: '销售漏斗分析',
+      },
+    },
+    OpportunityList: {
+      screen: withSuspense(OpportunityListScreen),
+      options: {
+        title: '机会管理',
+      },
+    },
+    OpportunityDetail: {
+      screen: withSuspense(OpportunityDetailScreen),
+      options: {
+        title: '机会详情',
       },
     },
   },

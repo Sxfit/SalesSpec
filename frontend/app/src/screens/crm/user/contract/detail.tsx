@@ -96,6 +96,7 @@ export default function ContractManagementDetailScreen() {
   // 合同详情数据
   const [contractDetail, setContractDetail] = useState<ContractDetail | null>(null);
   const [loading, setLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
   const { show: showLoading, hide: hideLoading } = useLoading();
 
   // 获取合同详情
@@ -108,11 +109,14 @@ export default function ContractManagementDetailScreen() {
 
     try {
       setLoading(true);
+      setDetailError(false);
       const res = await contractApi.getContractDetail({ id: contractId });
       setContractDetail(res);
     } catch (error) {
       logger.error('获取合同详情失败:', error);
       showToast('获取合同详情失败');
+      setDetailError(true);
+      setContractDetail(null);
     } finally {
       setLoading(false);
     }
@@ -177,11 +181,25 @@ export default function ContractManagementDetailScreen() {
     );
   }
 
-  if (!contractDetail) {
+  if (!contractDetail && !loading) {
     return (
       <GradientScreenContainer>
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-textLight">暂无数据</Text>
+        <View className="flex-1 items-center justify-center px-8">
+          {detailError ? (
+            <>
+              <Text className="text-textLight text-center mb-4">加载失败，请重试</Text>
+              <TouchableOpacity
+                onPress={fetchContractDetail}
+                className="px-6 py-3 rounded-lg"
+                style={{ backgroundColor: colors.primary }}
+                activeOpacity={0.8}
+              >
+                <Text className="text-white font-medium">重试</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <Text className="text-textLight">暂无数据</Text>
+          )}
         </View>
       </GradientScreenContainer>
     );

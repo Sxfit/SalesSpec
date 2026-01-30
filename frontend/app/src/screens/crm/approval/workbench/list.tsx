@@ -6,7 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Icon, SearchBar } from '@rneui/themed';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { approvalApi, type ApprovalListCO, type ApprovalListQuery } from '../../../../api/approval';
 import GradientScreenContainer from '../../../../components/GradientScreenContainer';
@@ -116,6 +116,7 @@ export default function ApprovalWorkbenchListScreen() {
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState<TabType>(TabType.PENDING);
+  const [listError, setListError] = useState(false);
   const isFirstRender = useRef(true);
 
   // 配置导航栏
@@ -220,6 +221,7 @@ export default function ApprovalWorkbenchListScreen() {
         setTotal(totalCount);
         setHasMore(list.length >= PAGE_SIZE && (page * PAGE_SIZE) < totalCount);
         setPageNo(page);
+        setListError(false);
 
         // 缓存第一页数据
         if (cacheKey && page === 1) {
@@ -231,11 +233,17 @@ export default function ApprovalWorkbenchListScreen() {
       } catch (error) {
         logger.error('获取审批列表失败:', error);
         showToast('获取审批列表失败');
+        setListError(true);
         setLoading(false);
         return false;
       }
     },
   );
+
+  const handleRetryList = useCallback(() => {
+    setListError(false);
+    fetchApprovalList({ page: 1, isRefresh: true });
+  }, [fetchApprovalList]);
 
   /**
    * 下拉刷新
@@ -349,19 +357,28 @@ export default function ApprovalWorkbenchListScreen() {
   );
 
   /**
-   * 渲染空状态
+   * 渲染空状态（含加载失败重试）
    */
-  const renderEmpty = useMemo(
-    () => (
-      <ListEmpty
-        searchText={searchText}
-        isLoading={loading}
-        emptyText="暂无审批记录"
-        searchEmptyText="未找到相关审批记录"
-        icon="file-check"
-      />
-    ),
-    [searchText, loading],
+  const renderEmpty = useCallback(
+    () =>
+      listError ? (
+        <TouchableOpacity
+          className="py-8 items-center"
+          onPress={handleRetryList}
+          activeOpacity={0.7}
+        >
+          <Text className="text-textLight">加载失败，点击重试</Text>
+        </TouchableOpacity>
+      ) : (
+        <ListEmpty
+          searchText={searchText}
+          isLoading={refreshing || loading}
+          emptyText="暂无审批记录"
+          searchEmptyText="未找到相关审批记录"
+          icon="file-check"
+        />
+      ),
+    [searchText, refreshing, loading, listError, handleRetryList],
   );
 
   // 页面获得焦点时加载初始数据

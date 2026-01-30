@@ -5,6 +5,7 @@
   "scripts": {
     "android": "ENVFILE=.env.dev react-native run-android --active-arch-only",
     "ios": "ENVFILE=.env.dev react-native run-ios --simulator=\"iPhone Air\" -- -- -allowProvisioningUpdates",
+    "ios-local": "ENVFILE=.env.local react-native run-ios --simulator=\"iPhone Air\" -- -- -allowProvisioningUpdates",
     "ios-device": "ENVFILE=.env.dev react-native run-ios --device -- -- -allowProvisioningUpdates",
     "lint": "node ./node_modules/eslint/bin/eslint.js . --fix",
     "host": "react-native start --reset-cache --host 0.0.0.0",

@@ -45,6 +45,7 @@ export const cacheStorage = createMMKV({
 export const STORAGE_KEYS = {
   // 用户相关
   USER_AGREE: 'user-agree',
+  USER_ID: 'userId',
   USER_NAME: 'userName',
   USER_CODE: 'userCode',
   USER_CORPORATION_NAME: 'corporationName',

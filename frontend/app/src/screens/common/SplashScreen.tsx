@@ -73,8 +73,8 @@ export default function SplashScreen() {
       const token = await getAuthToken();
 
       if (token) {
-        // 设置基础请求头
-        setHttpHeader(HEADER_KEYS.VULCAN_TOKEN, token);
+        // 设置认证头（云帆 CRM 后端使用 auth-token）
+        setHttpHeader(HEADER_KEYS.AUTH_TOKEN, token);
         const organizationId = getOrganizationId();
         const corporationId = getCorporationId();
 

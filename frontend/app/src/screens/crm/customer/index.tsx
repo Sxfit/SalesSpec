@@ -167,6 +167,7 @@ export default function CustomerListScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [listError, setListError] = useState(false);
   const [countryOptions, setCountryOptions] = useState<Array<{ value: string; label: string }>>([]);
   const isFirstRender = useRef(true);
   const fetchCustomerListRef = useRef<((options: { page: number; isRefresh?: boolean }) => Promise<boolean>) | null>(null);
@@ -249,11 +250,13 @@ export default function CustomerListScreen() {
         setTotal(totalCount);
         setData(prev => (isRefresh || page === 1 ? newData : [...prev, ...newData]));
         setHasMore(newData.length >= PAGE_SIZE && page * PAGE_SIZE < totalCount);
-
+        setPageNum(page);
+        setListError(false);
         return true;
       } catch (error) {
         logger.error('获取客户列表失败:', error);
         showToast('获取客户列表失败');
+        setListError(true);
         return false;
       } finally {
         setLoading(false);
@@ -263,6 +266,11 @@ export default function CustomerListScreen() {
     },
     [searchText],
   );
+
+  const handleRetryList = useCallback(() => {
+    setListError(false);
+    fetchCustomerList({ page: 1, isRefresh: true });
+  }, [fetchCustomerList]);
 
   // 更新 ref，确保始终使用最新的函数
   fetchCustomerListRef.current = fetchCustomerList;
@@ -375,18 +383,27 @@ export default function CustomerListScreen() {
   const renderHeader = useCallback(() => <ListHeader total={total} />, [total]);
 
   /**
-   * 渲染空状态
+   * 渲染空状态（含加载失败重试）
    */
   const renderEmpty = useCallback(
-    () => (
-      <ListEmpty
-        searchText={searchText}
-        isLoading={refreshing || loading}
-        emptyText="暂无客户数据"
-        searchEmptyText="未找到相关客户"
-      />
-    ),
-    [searchText, refreshing, loading],
+    () =>
+      listError ? (
+        <TouchableOpacity
+          className="py-8 items-center"
+          onPress={handleRetryList}
+          activeOpacity={0.7}
+        >
+          <Text className="text-textLight">加载失败，点击重试</Text>
+        </TouchableOpacity>
+      ) : (
+        <ListEmpty
+          searchText={searchText}
+          isLoading={refreshing || loading}
+          emptyText="暂无客户数据"
+          searchEmptyText="未找到相关客户"
+        />
+      ),
+    [searchText, refreshing, loading, listError, handleRetryList],
   );
 
   // 搜索文本变化时触发搜索（跳过首次渲染）

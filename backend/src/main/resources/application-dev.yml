@@ -8,6 +8,11 @@
 #     password: ${RABBITMQ_PASSWORD:guest}
 
 spring:
+  devtools:
+    restart:
+      enabled: true
+      # 用 mvn spring-boot:run 时，改完代码在另一终端执行 mvn compile 即可触发重启
+      # 若用 IDE 运行，开启「保存时自动编译」即可
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver

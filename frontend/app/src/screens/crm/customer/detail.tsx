@@ -84,6 +84,7 @@ export default function CustomerDetailScreen() {
 
   const [customerDetail, setCustomerDetail] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
   const [countryOptions, setCountryOptions] = useState<Array<{ value: string; label: string }>>([]);
 
   /**
@@ -98,15 +99,22 @@ export default function CustomerDetailScreen() {
 
     try {
       setLoading(true);
+      setDetailError(false);
       const res = await customerManagementApi.queryCustomerDetail(String(customerId));
       setCustomerDetail(res);
     } catch (error) {
       logger.error('获取客户详情失败:', error);
       showToast('获取客户详情失败');
+      setDetailError(true);
     } finally {
       setLoading(false);
     }
   }, [customerId]);
+
+  const retryDetail = useCallback(() => {
+    setDetailError(false);
+    fetchCustomerDetail();
+  }, [fetchCustomerDetail]);
 
   /**
    * 获取国家列表
@@ -183,28 +191,45 @@ export default function CustomerDetailScreen() {
     );
   }
 
-  // 无数据状态
+  // 无数据状态或加载失败
   if (!customerDetail) {
     return (
       <GradientScreenContainer>
-        <View className="flex-1 items-center justify-center">
-          <Icon
-            name="alert-circle-outline"
-            type="material-community"
-            size={wp(15)}
-            color={colors.textLight}
-          />
-          <Text className="mt-4 text-base text-textLight">客户信息不存在</Text>
-          <Button
-            title="返回"
-            onPress={() => goBack()}
-            buttonStyle={{
-              backgroundColor: colors.primary,
-              borderRadius: 8,
-              paddingHorizontal: wp(8),
-              marginTop: wp(4),
-            }}
-          />
+        <View className="flex-1 items-center justify-center px-4">
+          {detailError ? (
+            <>
+              <Text className="text-base text-textLight mb-4">加载失败，点击重试</Text>
+              <Button
+                title="重试"
+                onPress={retryDetail}
+                buttonStyle={{
+                  backgroundColor: colors.primary,
+                  borderRadius: 8,
+                  paddingHorizontal: wp(8),
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <Icon
+                name="alert-circle-outline"
+                type="material-community"
+                size={wp(15)}
+                color={colors.textLight}
+              />
+              <Text className="mt-4 text-base text-textLight">客户信息不存在</Text>
+              <Button
+                title="返回"
+                onPress={() => goBack()}
+                buttonStyle={{
+                  backgroundColor: colors.primary,
+                  borderRadius: 8,
+                  paddingHorizontal: wp(8),
+                  marginTop: wp(4),
+                }}
+              />
+            </>
+          )}
         </View>
       </GradientScreenContainer>
     );

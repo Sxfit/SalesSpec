@@ -150,6 +150,7 @@ public class LeadController {
         result.put("todayNewCount", todayNew);
         result.put("totalCount", totalCount);
         result.put("unassignedCount", unassigned);
+        result.put("assignedCount", totalCount - unassigned);
 
         return Result.success(result);
     }

@@ -6,7 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Icon, SearchBar } from '@rneui/themed';
 import { useDebounceFn, useMemoizedFn } from 'ahooks';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { contractApi, type Contract, type ContractListQuery } from '../../../../api/contract';
 import GradientScreenContainer from '../../../../components/GradientScreenContainer';
@@ -67,6 +67,8 @@ export default function ContractManagementListScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined); // 全部 | DRAFT | SUBMITTED | APPROVED | EFFECTIVE | EXPIRED | CANCELLED
+  const [listError, setListError] = useState(false);
   const isFirstRender = useRef(true);
 
   // 配置导航栏
@@ -107,6 +109,7 @@ export default function ContractManagementListScreen() {
         const params: ContractListQuery = {
           pageNum: page,
           pageSize: PAGE_SIZE,
+          ...(statusFilter ? { status: statusFilter } : {}),
         };
 
         // 如果有搜索文本，添加到参数中（搜索合同名称或合同编号）
@@ -183,16 +186,23 @@ export default function ContractManagementListScreen() {
           memoryCache.set(cacheKey, { list, total: totalCount }, 5 * 60 * 1000); // 5分钟缓存
         }
 
+        setListError(false);
         setLoading(false);
         return true;
       } catch (error) {
         setLoading(false);
         logger.error('获取合同列表失败:', error);
         showToast('获取合同列表失败');
+        setListError(true);
         return false;
       }
     },
   );
+
+  const handleRetryList = useCallback(() => {
+    setListError(false);
+    fetchContractList({ page: 1, isRefresh: true });
+  }, [fetchContractList]);
 
   /**
    * 下拉刷新
@@ -235,6 +245,16 @@ export default function ContractManagementListScreen() {
       isFirstRender.current = false;
     }
   }, [searchText]);
+
+  // 状态筛选变化时重新加载第一页
+  useEffect(() => {
+    if (!isFirstRender.current) {
+      setData([]);
+      setPageNum(1);
+      fetchContractList({ page: 1, isRefresh: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter]);
 
   /**
    * 渲染列表项
@@ -283,19 +303,28 @@ export default function ContractManagementListScreen() {
   );
 
   /**
-   * 渲染空状态
+   * 渲染空状态（含加载失败重试）
    */
-  const renderEmpty = useMemo(
-    () => (
-      <ListEmpty
-        searchText={searchText}
-        isLoading={loading}
-        emptyText="暂无合同"
-        searchEmptyText="未找到相关合同"
-        icon="file-document-outline"
-      />
-    ),
-    [searchText, loading],
+  const renderEmpty = useCallback(
+    () =>
+      listError ? (
+        <TouchableOpacity
+          className="py-8 items-center"
+          onPress={handleRetryList}
+          activeOpacity={0.7}
+        >
+          <Text className="text-textLight">加载失败，点击重试</Text>
+        </TouchableOpacity>
+      ) : (
+        <ListEmpty
+          searchText={searchText}
+          isLoading={refreshing || loading}
+          emptyText="暂无合同"
+          searchEmptyText="未找到相关合同"
+          icon="file-document-outline"
+        />
+      ),
+    [searchText, refreshing, loading, listError, handleRetryList],
   );
 
   // 页面获得焦点时加载初始数据
@@ -312,8 +341,38 @@ export default function ContractManagementListScreen() {
   return (
     <GradientScreenContainer>
       <View className="flex-1">
+        {/* 状态筛选 */}
+        <View className="px-4 pt-2 flex-row flex-wrap gap-2 mb-2">
+          {[
+            { label: '全部', value: undefined },
+            { label: '草稿', value: 'DRAFT' },
+            { label: '已提交', value: 'SUBMITTED' },
+            { label: '已审核', value: 'APPROVED' },
+            { label: '已生效', value: 'EFFECTIVE' },
+            { label: '已过期', value: 'EXPIRED' },
+            { label: '已取消', value: 'CANCELLED' },
+          ].map(({ label, value }) => (
+            <TouchableOpacity
+              key={value ?? 'all'}
+              onPress={() => setStatusFilter(value)}
+              className="px-3 py-1.5 rounded-full"
+              style={{
+                backgroundColor: statusFilter === value ? colors.primary : colors.white,
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+            >
+              <Text
+                className="text-sm font-medium"
+                style={{ color: statusFilter === value ? colors.white : colors.text }}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
         {/* 搜索栏 */}
-        <View className="px-4 pt-2 pb-2">
+        <View className="px-4 pt-0 pb-2">
           <SearchBar
             placeholder="搜索合同名称"
             onChangeText={setSearchText}

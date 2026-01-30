@@ -1036,6 +1036,7 @@ export default function ApprovalDetailScreen() {
 
   const [approvalDetail, setApprovalDetail] = useState<ApprovalDetailCO | null>(null);
   const [loading, setLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [approvalDesc, setApprovalDesc] = useState('');
   const [countryOptions, setCountryOptions] = useState<CountryItem[]>([]);
@@ -1052,11 +1053,14 @@ export default function ApprovalDetailScreen() {
 
     try {
       setLoading(true);
+      setDetailError(false);
       const res = await approvalApi.getApprovalDetail(approvalId);
       setApprovalDetail(res);
     } catch (error) {
       logger.error('获取审批详情失败:', error);
       showToast('获取审批详情失败');
+      setDetailError(true);
+      setApprovalDetail(null);
     } finally {
       setLoading(false);
     }
@@ -2122,24 +2126,40 @@ export default function ApprovalDetailScreen() {
     );
   }
 
-  // 无数据状态
-  if (!approvalDetail) {
+  // 无数据或加载失败状态
+  if (!approvalDetail && !loading) {
     return (
       <GradientScreenContainer>
-        <View className="flex-1 items-center justify-center">
-          <Icon
-            name="alert-circle-outline"
-            type="material-community"
-            size={wp(15)}
-            color={colors.textLight}
-          />
-          <Text className="mt-4 text-base text-textLight">审批信息不存在</Text>
-          <TouchableOpacity
-            className="mt-4 bg-primary px-6 py-2 rounded"
-            onPress={() => goBack()}
-          >
-            <Text className="text-white text-base">返回</Text>
-          </TouchableOpacity>
+        <View className="flex-1 items-center justify-center px-8">
+          {detailError ? (
+            <>
+              <Text className="text-textLight text-center mb-4">加载失败，请重试</Text>
+              <TouchableOpacity
+                onPress={fetchApprovalDetail}
+                className="px-6 py-3 rounded-lg"
+                style={{ backgroundColor: colors.primary }}
+                activeOpacity={0.8}
+              >
+                <Text className="text-white font-medium">重试</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <Icon
+                name="alert-circle-outline"
+                type="material-community"
+                size={wp(15)}
+                color={colors.textLight}
+              />
+              <Text className="mt-4 text-base text-textLight">审批信息不存在</Text>
+              <TouchableOpacity
+                className="mt-4 bg-primary px-6 py-2 rounded"
+                onPress={() => goBack()}
+              >
+                <Text className="text-white text-base">返回</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </GradientScreenContainer>
     );

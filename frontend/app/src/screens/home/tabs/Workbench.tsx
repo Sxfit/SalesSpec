@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { FlatList, Pressable, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { approvalApi, type ApprovalListCO, type ApprovalListQuery } from '../../../api/approval';
+import { personalLeadApi, type PersonalLeadStatistics } from '../../../api/personalLead';
+import { todoApi } from '../../../api/todo';
 import GradientScreenContainer from '../../../components/GradientScreenContainer';
 import ListEmpty from '../../../components/list/ListEmpty';
 import ListFooter from '../../../components/list/ListFooter';
@@ -189,11 +191,110 @@ const ApprovalCard = React.memo<ApprovalCardProps>(({ item, onPress }) => {
 ApprovalCard.displayName = 'ApprovalCard';
 
 /**
+ * 仪表盘统计卡片
+ */
+function DashboardStats({
+  stats,
+  todoCount,
+  loading,
+  error,
+  onRetry,
+}: {
+  stats: PersonalLeadStatistics | null;
+  todoCount: number | null;
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+}) {
+  if (loading && !stats && todoCount === null) {
+    return (
+      <View className="mb-4 rounded-2xl bg-white p-4 shadow-sm">
+        <Text className="text-textLight">加载中…</Text>
+      </View>
+    );
+  }
+  if (error) {
+    return (
+      <TouchableOpacity
+        className="mb-4 rounded-2xl bg-white p-4 shadow-sm"
+        onPress={onRetry}
+        activeOpacity={0.7}
+      >
+        <Text className="text-center text-textLight">加载失败，点击重试</Text>
+      </TouchableOpacity>
+    );
+  }
+  const total = stats?.total ?? 0;
+  const pending = stats?.pending ?? 0;
+  const following = stats?.following ?? 0;
+  const converted = stats?.converted ?? 0;
+  const todo = todoCount ?? 0;
+  const items = [
+    { label: '线索总数', value: total },
+    { label: '待处理', value: pending },
+    { label: '跟进中', value: following },
+    { label: '已转化', value: converted },
+    { label: '待办', value: todo },
+  ];
+  return (
+    <View className="mb-4 rounded-2xl bg-white p-4 shadow-sm">
+      <View className="flex-row flex-wrap">
+        {items.map((item, index) => (
+          <View key={index} className="mb-2 w-1/3 items-center">
+            <Text className="text-2xl font-semibold text-primary">{item.value}</Text>
+            <Text className="text-xs text-textLight">{item.label}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * 快捷入口与待办入口
+ */
+function DashboardQuickActions({
+  onTodo,
+  onClue,
+  onCustomer,
+}: {
+  onTodo: () => void;
+  onClue: () => void;
+  onCustomer: () => void;
+}) {
+  const actions = [
+    { label: '待办事项', onPress: onTodo },
+    { label: '新建线索', onPress: onClue },
+    { label: '我的客户', onPress: onCustomer },
+  ];
+  return (
+    <View className="mb-4 flex-row gap-3">
+      {actions.map((a, i) => (
+        <TouchableOpacity
+          key={i}
+          className="flex-1 rounded-xl bg-white py-3 shadow-sm"
+          onPress={a.onPress}
+          activeOpacity={0.7}
+        >
+          <Text className="text-center text-sm font-medium text-text">{a.label}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+/**
  * 工作台主组件
  */
 export default function Workbench() {
   const navigation = useNavigation();
   const [activeCategory, setActiveCategory] = useState<ApprovalCategory>('pending');
+
+  // 仪表盘
+  const [leadStats, setLeadStats] = useState<PersonalLeadStatistics | null>(null);
+  const [todoCount, setTodoCount] = useState<number | null>(null);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState(false);
 
   // 列表数据
   const [data, setData] = useState<ApprovalListCO[]>([]);
@@ -205,6 +306,52 @@ export default function Workbench() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const isFirstRender = useRef(true);
+
+  /**
+   * 加载仪表盘数据（线索统计、待办数量）
+   */
+  const fetchDashboard = useCallback(async () => {
+    setDashboardLoading(true);
+    setDashboardError(false);
+    try {
+      const [stats, todoRes] = await Promise.all([
+        personalLeadApi.getStatistics().catch(() => null),
+        todoApi.queryTodoList({ todoStatus: 0, pageNum: 1, pageSize: 1 }).catch(() => ({ total: 0 })),
+      ]);
+      setLeadStats(stats ?? null);
+      const totalCount =
+        typeof todoRes?.total === 'number'
+          ? todoRes.total
+          : typeof (todoRes as { total?: string })?.total === 'string'
+            ? parseInt((todoRes as { total: string }).total, 10)
+            : 0;
+      setTodoCount(Number.isNaN(totalCount) ? 0 : totalCount);
+    } catch {
+      setDashboardError(true);
+    } finally {
+      setDashboardLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  const handleDashboardRetry = useCallback(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  const handleTodoEntry = useCallback(() => {
+    (navigation as any).navigate('MyTodoList');
+  }, [navigation]);
+
+  const handleQuickClue = useCallback(() => {
+    (navigation as any).navigate('ClueOcean');
+  }, [navigation]);
+
+  const handleQuickCustomer = useCallback(() => {
+    (navigation as any).navigate('Customer');
+  }, [navigation]);
 
   /**
    * 将审批类别转换为 taskStatus
@@ -297,8 +444,9 @@ export default function Workbench() {
    * 下拉刷新
    */
   const onRefresh = useCallback(() => {
+    fetchDashboard();
     fetchApprovalList(1, true);
-  }, [fetchApprovalList]);
+  }, [fetchApprovalList, fetchDashboard]);
 
   /**
    * 加载更多
@@ -353,6 +501,38 @@ export default function Workbench() {
     [data.length, hasMore, loadingMore],
   );
 
+  /**
+   * 列表头部：仪表盘统计 + 快捷入口
+   */
+  const listHeaderComponent = useMemo(
+    () => (
+      <>
+        <DashboardStats
+          stats={leadStats}
+          todoCount={todoCount}
+          loading={dashboardLoading}
+          error={dashboardError}
+          onRetry={handleDashboardRetry}
+        />
+        <DashboardQuickActions
+          onTodo={handleTodoEntry}
+          onClue={handleQuickClue}
+          onCustomer={handleQuickCustomer}
+        />
+      </>
+    ),
+    [
+      leadStats,
+      todoCount,
+      dashboardLoading,
+      dashboardError,
+      handleDashboardRetry,
+      handleTodoEntry,
+      handleQuickClue,
+      handleQuickCustomer,
+    ],
+  );
+
   // 设置导航栏
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -369,7 +549,7 @@ export default function Workbench() {
         keyExtractor={item => String(item.approvalId || item.id || '')}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: wp(4), paddingBottom: wp(6) }}
-        // ListHeaderComponent={listHeaderComponent}
+        ListHeaderComponent={listHeaderComponent}
         ListEmptyComponent={listEmptyComponent}
         ListFooterComponent={listFooterComponent}
         refreshControl={

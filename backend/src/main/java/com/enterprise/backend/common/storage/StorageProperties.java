@@ -2,17 +2,16 @@ package com.enterprise.backend.common.storage;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 
 /**
  * 存储配置属性
  *
  * 支持本地存储和云存储(阿里云OSS、AWS S3等)
+ * 通过 @EnableConfigurationProperties(StorageProperties.class) 注册，不使用 @Configuration 避免 CGLIB 增强导致启动 NPE。
  *
  * @author Enterprise Team
  */
 @Data
-@Configuration
 @ConfigurationProperties(prefix = "storage")
 public class StorageProperties {
 

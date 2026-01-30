@@ -15,6 +15,7 @@ import { mmkvStorage, STORAGE_KEYS, userMmkvStorage } from './mmkv';
 export interface RequestHeaders extends Record<string, string | undefined> {
   [HEADER_KEYS.ACCEPT_TIMEZONE]?: string;
   [HEADER_KEYS.LANGUAGE_CODE]?: string;
+  [HEADER_KEYS.AUTH_TOKEN]?: string;
   [HEADER_KEYS.VULCAN_TOKEN]?: string;
   [HEADER_KEYS.ORGANIZATION_ID]?: string;
   [HEADER_KEYS.CORPORATION_ID]?: string;
@@ -164,9 +165,9 @@ export async function getAuthHeaders(): Promise<RequestHeaders> {
     ...baseHeaders,
   };
 
-  // 添加 Token（如果存在）
+  // 添加 Token（云帆 CRM 后端使用 auth-token）
   if (token) {
-    headers[HEADER_KEYS.VULCAN_TOKEN] = token;
+    headers[HEADER_KEYS.AUTH_TOKEN] = token;
   }
 
   // 添加组织 ID（如果存在）
@@ -245,6 +246,8 @@ export async function clearAuthInfo(): Promise<void> {
     await Keychain.resetGenericPassword();
     
     // 清除用户信息
+    userMmkvStorage.delete(STORAGE_KEYS.USER_NAME);
+    userMmkvStorage.delete(STORAGE_KEYS.USER_CODE);
     userMmkvStorage.delete(STORAGE_KEYS.ORGANIZATION_ID);
     userMmkvStorage.delete(STORAGE_KEYS.CORPORATION_ID);
     userMmkvStorage.delete(STORAGE_KEYS.ORGANIZATION_TYPE);

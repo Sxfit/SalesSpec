@@ -34,6 +34,8 @@ export const PROTOCOL_URLS = {
  */
 export const HEADER_KEYS = {
   AUTHORIZATION: 'Authorization',
+  /** 云帆 CRM 后端 JWT 认证头（与 JwtAuthenticationFilter 一致） */
+  AUTH_TOKEN: 'auth-token',
   VULCAN_TOKEN: 'vulcan-token',
   ORGANIZATION_ID: 'organization-Id',
   CORPORATION_ID: 'corporation-id',

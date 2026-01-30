@@ -10,6 +10,7 @@ import { navigate } from '../../../navigation';
 import { colors } from '../../../theme';
 import {
   clueMenuItems,
+  opportunityMenuItems,
   orderMenuItems,
   productMenuItems,
   shareMenuItems,
@@ -164,6 +165,16 @@ function CrmComponent() {
               <Text className="text-lg font-semibold text-text">用户管理</Text>
             </View>
             {renderMenuGrid(customerMenuItems)}
+          </View>
+        )}
+
+        {/* 机会管理 */}
+        {opportunityMenuItems.length > 0 && (
+          <View className="mt-2 bg-white p-2">
+            <View className="flex-row items-center justify-between px-4 mb-2.5 mt-1">
+              <Text className="text-lg font-semibold text-text">机会管理</Text>
+            </View>
+            {renderMenuGrid(opportunityMenuItems)}
           </View>
         )}
 

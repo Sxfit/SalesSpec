@@ -20,6 +20,7 @@ import { merchantRebateRulesApi } from './merchantRebateRules';
 import { orderApi, partnerOrderApi } from './order';
 import { orderWorkApi } from './orderWork';
 import { partnerApi } from './partner';
+import { personalLeadApi } from './personalLead';
 import { paymentApi, paymentOperationApi } from './payment';
 import { productClassifyApi } from './productClassify';
 import { productInstanceApi } from './productInstance';
@@ -300,6 +301,10 @@ export type {
     Order as TenantOrder,
     Product as TenantProduct, UpdateCorporationData,
 } from './tenant';
+
+// ==================== 个人线索 ====================
+export { personalLeadApi } from './personalLead';
+export type { PersonalLeadStatistics } from './personalLead';
 
 // 导出 API 辅助工具
 export * from './helpers';

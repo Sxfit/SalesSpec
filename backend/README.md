@@ -137,6 +137,19 @@ mvn spring-boot:run
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
+**方式三：Maven 运行 + 改完即编译（配合 DevTools 自动重启）**
+
+终端 1 启动应用，终端 2 运行监听脚本，改完代码保存后会自动执行 `mvn compile`，DevTools 检测到 classpath 变化后自动重启：
+
+```bash
+# 终端 1
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+
+# 终端 2：监听 src 变更并编译（二选一）
+./watch-compile.sh   # 依赖 fswatch，macOS: brew install fswatch
+python watch-compile.py   # 依赖 Python + watchdog，pip install watchdog
+```
+
 ### 5. 访问 API 文档与 API 版本
 
 - **API 基址（版本前缀）**：所有接口统一使用 `context-path: /api/v1`（见 `application.yml`），即基址为 `http://localhost:8080/api/v1`。调用接口时必须带此前缀，例如 `http://localhost:8080/api/v1/todo/page`，不能使用 `http://localhost:8080/todo/page`。
