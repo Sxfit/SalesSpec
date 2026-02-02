@@ -115,7 +115,7 @@ export interface SaleChannel {
 }
 
 /**
- * 用户资料信息
+ * 用户资料信息（旧版 Vulcan 结构，仅兼容存量调用）
  */
 export interface UserProfile {
   id: string;
@@ -127,6 +127,17 @@ export interface UserProfile {
   organizationName?: string;
   corporationId?: string;
   corporationName?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * 云帆 CRM 当前用户（GET /api/v1/users/{id} 响应，用于 token 校验）
+ */
+export interface CurrentUser {
+  id?: number;
+  username?: string;
+  nickname?: string;
+  status?: number;
   [key: string]: unknown;
 }
 
@@ -280,10 +291,16 @@ export const commonApi = {
     post('/sales-bridge/web/partner/subjects', query),
 
   /**
-   * 获取用户信息
-   * GET /vulcan/profile/getInfo
-   * 用于验证 token 是否有效
-   * @returns 用户信息
+   * 获取用户信息（旧版 Vulcan，仅兼容存量调用）
+   * @deprecated 使用 getCurrentUser(userId) 校验云帆 CRM 登录态
    */
   getUserProfile: (): Promise<UserProfile> => get('/vulcan/profile/getInfo'),
+
+  /**
+   * 获取当前用户（云帆 CRM）
+   * GET /api/v1/users/{id}，需携带 auth-token，用于校验 token 是否有效
+   * @param userId - 用户 ID（来自登录响应或本地存储）
+   * @returns 用户信息
+   */
+  getCurrentUser: (userId: number): Promise<CurrentUser> => get(`users/${userId}`),
 };

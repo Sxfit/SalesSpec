@@ -4,19 +4,11 @@
  */
 
 import Config from 'react-native-config';
-import { post } from '../api/client';
-import { setHttpHeader } from '../api/client';
+import { post, setHttpHeader } from '../api/client';
 import { HEADER_KEYS } from '../constants/config';
 import { logger } from '../utils';
 import { STORAGE_KEYS, userMmkvStorage } from '../utils/mmkv';
 import { saveAuthToken } from '../utils/requestHeaders';
-
-/**
- * 认证服务常量
- */
-const AUTH_CONSTANTS = {
-  SUCCESS_CODE: '000',
-} as const;
 
 /**
  * 云帆 CRM 登录响应（与后端 LoginResponse 一致）
@@ -69,7 +61,7 @@ async function callLoginApi(
     token: data.token,
     userId: data.userId ?? 0,
     username: data.username ?? '',
-    nickname: data.nickname,
+    nickname: data.nickname ?? undefined,
   };
 }
 
@@ -87,6 +79,9 @@ async function saveAuthInfo(payload: LoginResponseData): Promise<void> {
   userMmkvStorage.setString(STORAGE_KEYS.USER_NAME, displayName);
   userMmkvStorage.setString(STORAGE_KEYS.USER_CODE, payload.username);
   userMmkvStorage.setNumber(STORAGE_KEYS.USER_ID, payload.userId);
+  if (payload.nickname != null && payload.nickname !== '') {
+    userMmkvStorage.setString(STORAGE_KEYS.NICKNAME, payload.nickname);
+  }
 }
 
 /**

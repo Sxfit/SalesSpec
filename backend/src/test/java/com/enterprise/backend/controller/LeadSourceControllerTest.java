@@ -1,5 +1,6 @@
 package com.enterprise.backend.controller;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.enterprise.backend.common.util.JwtUtil;
 import com.enterprise.backend.entity.LeadSource;
@@ -70,7 +71,7 @@ class LeadSourceControllerTest {
         page.setRecords(records);
         page.setTotal(1);
 
-        when(leadSourceService.page(any(Page.class), any())).thenReturn(page);
+        when(leadSourceService.page(any(Page.class), any(Wrapper.class))).thenReturn(page);
 
         mockMvc.perform(
                 get("/lead-sources/page")
@@ -81,7 +82,7 @@ class LeadSourceControllerTest {
             .andExpect(jsonPath("$.data.records").isArray())
             .andExpect(jsonPath("$.data.total").value(1));
 
-        verify(leadSourceService, times(1)).page(any(Page.class), any());
+        verify(leadSourceService, times(1)).page(any(Page.class), any(Wrapper.class));
     }
 
     @Test

@@ -841,8 +841,8 @@ const RootStack = createNativeStackNavigator({
       },
       screens: {
         // 定义该组包含的屏幕
-        // Login: LoginScreen,
-        Login: FunnelAnalysisScreen,
+        Login: LoginScreen,
+        // Login: FunnelAnalysisScreen,
       },
     },
   },

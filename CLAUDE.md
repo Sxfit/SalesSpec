@@ -226,12 +226,13 @@ openspec archive [change-id]
 
 ## 代码规范
 
-### 后端
+### 后端规范
 
 - 使用 **Google Java Format** 格式化代码
 - DTO 与 Entity 分离，禁止直接对外暴露 Entity
 - 使用 `@ControllerAdvice` 实现全局异常处理
 - 在 DTO 上使用 Jakarta Validation 注解
+- 为了安全起见，接口设计都用 post
 
 ### 前端
 

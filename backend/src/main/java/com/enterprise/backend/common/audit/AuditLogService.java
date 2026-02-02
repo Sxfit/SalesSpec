@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -238,7 +240,7 @@ public class AuditLogService {
         }
         try {
             return new com.fasterxml.jackson.databind.ObjectMapper()
-                    .readValue(json, Map.class);
+                    .readValue(json, new TypeReference<Map<String, Object>>() {});
         } catch (Exception e) {
             return null;
         }

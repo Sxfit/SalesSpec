@@ -85,8 +85,8 @@ export function getBaseHeaders(): RequestHeaders {
 
 /**
  * 登录请求头
- * 只包含基础请求头（语言和时区），不包含 token 和组织信息
- * 用于 /login/validEmailAndPassword 等登录接口
+ * 只包含基础请求头（语言和时区），不包含 token
+ * 用于 POST /api/v1/auth/login 等登录接口
  */
 export function getLoginHeaders(): RequestHeaders {
   return getBaseHeaders();
@@ -245,9 +245,11 @@ export async function clearAuthInfo(): Promise<void> {
     // 清除 token
     await Keychain.resetGenericPassword();
     
-    // 清除用户信息
+    // 清除用户信息（含云帆 CRM 登录态：userId/username/nickname/USER_NAME 及旧版 org 等）
     userMmkvStorage.delete(STORAGE_KEYS.USER_NAME);
     userMmkvStorage.delete(STORAGE_KEYS.USER_CODE);
+    userMmkvStorage.delete(STORAGE_KEYS.USER_ID);
+    userMmkvStorage.delete(STORAGE_KEYS.NICKNAME);
     userMmkvStorage.delete(STORAGE_KEYS.ORGANIZATION_ID);
     userMmkvStorage.delete(STORAGE_KEYS.CORPORATION_ID);
     userMmkvStorage.delete(STORAGE_KEYS.ORGANIZATION_TYPE);

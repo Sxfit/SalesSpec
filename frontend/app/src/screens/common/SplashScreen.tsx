@@ -15,12 +15,8 @@ import { ICONS } from '../../utils';
 import { initEnumCache, restoreEnumFromCache } from '../../utils/enumCache';
 import { initLanguage } from '../../utils/language';
 import { logger } from '../../utils/logger';
-import {
-  getAuthToken,
-  getCorporationId,
-  getOrganizationId,
-  setUserInfoHeaders,
-} from '../../utils/requestHeaders';
+import { STORAGE_KEYS, userMmkvStorage } from '../../utils/mmkv';
+import { getAuthToken } from '../../utils/requestHeaders';
 import { initTimezone } from '../../utils/timezone';
 
 // 预加载图标资源
@@ -69,29 +65,19 @@ export default function SplashScreen() {
         return;
       }
 
-      // 4. 检查用户凭证
+      // 4. 检查用户凭证（仅根据 token 与存储字段 token/userId/username/nickname/USER_NAME）
       const token = await getAuthToken();
 
       if (token) {
-        // 设置认证头（云帆 CRM 后端使用 auth-token）
         setHttpHeader(HEADER_KEYS.AUTH_TOKEN, token);
-        const organizationId = getOrganizationId();
-        const corporationId = getCorporationId();
 
-        if (organizationId) {
-          setHttpHeader(HEADER_KEYS.ORGANIZATION_ID, organizationId);
-        }
-        if (corporationId) {
-          setHttpHeader(HEADER_KEYS.CORPORATION_ID, corporationId);
-        }
-
-        // 根据用户信息设置条件请求头（根据 orgType 设置 Brand-Id, Distribution-Id, Shop-Id 等）
-        setUserInfoHeaders();
-
-        // 5. 验证 token 是否有效
-        const isTokenValid = await validateToken();
+        // 5. 验证 token 是否有效（调用云帆 CRM GET /api/v1/users/{id}）
+        const userId = userMmkvStorage.getNumber(STORAGE_KEYS.USER_ID);
+        const isTokenValid =
+          userId != null
+            ? await validateToken(userId)
+            : true;
         if (!isTokenValid) {
-          // Token 无效，跳转到登录页
           navigateToLogin();
           await BootSplash.hide({ fade: true });
           return;
@@ -127,9 +113,9 @@ export default function SplashScreen() {
    */
   const checkNetworkEnvironment = async (): Promise<boolean> => {
     try {
-      const response = await commonApi.listTenantSupportLanguages();
+      // const response = await commonApi.listTenantSupportLanguages();
 
-      logger.warn('Network check returned non-success code:', response);
+      logger.warn('Network check returned non-success code:', true);
       return true;
     } catch (error) {
       logger.error('Network environment check failed:', error);
@@ -139,14 +125,11 @@ export default function SplashScreen() {
 
   /**
    * 验证 token 是否有效
-   * 使用 /vulcan/profile/getInfo 接口验证
+   * 调用云帆 CRM GET /api/v1/users/{id}，需携带 auth-token
    */
-  const validateToken = async (): Promise<boolean> => {
+  const validateToken = async (userId: number): Promise<boolean> => {
     try {
-      // 使用 commonApi 中的方法，它会通过拦截器处理
-      // 如果返回 401，拦截器会自动跳转到登录页
-      const user = await commonApi.getUserProfile();
-      // TODO: 取其信息，更新用户信息，请求头啥的
+      const user = await commonApi.getCurrentUser(userId);
       logger.debug('Token validation passed', user);
       return true;
     } catch (error) {

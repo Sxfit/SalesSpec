@@ -6,7 +6,7 @@ import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Config from 'react-native-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AgreementCheckbox,
+    AgreementCheckbox,
 } from '../../components/form/AgreementCheckbox';
 import { useLoading } from '../../components/loading';
 import { UnifiedButton, UnifiedTextInput } from '../../components/unified';
@@ -18,10 +18,10 @@ import { initEnumCache } from '../../utils/enumCache';
 import { handleAuthError } from '../../utils/errorHandler';
 import { usePerformanceMonitor } from '../../utils/performance';
 import {
-  createRequiredValidator,
-  FormValidator,
-  validateEmail,
-  validatePhone,
+    createRequiredValidator,
+    FormValidator,
+    validateEmail,
+    validatePhone,
 } from '../../utils/validation';
 
 /**
@@ -34,29 +34,22 @@ function LoginScreen() {
   const { show: showLoading, hide: hideLoading } = useLoading();
 
   /**
-   * 处理登录逻辑
+   * 处理登录逻辑（单次调用 POST /api/v1/auth/login，失败时展示后端 message）
    */
-  const handleLogin = useMemoizedFn(async (email: string, password: string) => {
+  const handleLogin = useMemoizedFn(async (username: string, password: string) => {
     try {
       showLoading();
 
-      // 执行登录
-      await login(email, password);
+      await login(username, password);
 
-      // 初始化枚举缓存
-      // 4. 初始化枚举缓存（异步加载，不阻塞启动）
       initEnumCache().catch(error => {
         logger.error('枚举缓存初始化失败:', error);
       });
 
       hideLoading();
-
-      // 导航到主页
       navigateToHome();
     } catch (error: unknown) {
       hideLoading();
-
-      // 使用统一的错误处理
       handleAuthError(error);
     }
   });
@@ -76,7 +69,7 @@ function LoginScreen() {
    */
   useMount(() => {
     navigation.setOptions({
-      title: '邮箱登录',
+      title: '账号登录',
       headerTitleAlign: 'center',
     });
   });
@@ -85,37 +78,39 @@ function LoginScreen() {
     <SafeAreaView className="flex-1 bg-white pt-10">
       <Formik
         initialValues={{
-          phone: Config.LOGIN_USERNAME || '',
+          username: Config.LOGIN_USERNAME || '',
           password: Config.LOGIN_PASSWORD || '',
           agree: Config.BUNDLE_ENV !== 'prod',
         }}
         onSubmit={async values => {
-          // 使用新的验证工具
           const validator = new FormValidator();
 
-          // 验证协议同意
           validator.validateField('agree', values.agree, [
             value => (value ? null : '请先同意用户协议和隐私政策'),
           ]);
 
-          // 验证手机号/邮箱
-          const isEmail = values.phone.includes('@');
-          if (isEmail) {
-            validator.validateField('phone', values.phone, [
+          // 账号：支持邮箱、手机号或用户名
+          const account = values.username.trim();
+          if (account.includes('@')) {
+            validator.validateField('username', account, [
               createRequiredValidator('邮箱'),
               validateEmail,
             ]);
-          } else {
-            validator.validateField('phone', values.phone, [
+          } else if (/^\d+$/.test(account) || account.startsWith('+')) {
+            validator.validateField('username', account, [
               createRequiredValidator('手机号'),
               validatePhone,
             ]);
+          } else {
+            validator.validateField('username', account, [
+              createRequiredValidator('账号'),
+              (v: unknown) =>
+                typeof v === 'string' && v.trim().length >= 1 ? null : '请输入账号',
+            ]);
           }
 
-          // 验证密码
           validator.validateField('password', values.password, [createRequiredValidator('密码')]);
 
-          // 如果有错误，显示错误
           if (validator.hasErrors()) {
             const errors = validator.getErrors();
             const firstError = Array.isArray(errors) ? errors[0] : Object.values(errors)[0][0];
@@ -123,24 +118,24 @@ function LoginScreen() {
             return;
           }
 
-          await handleLogin(values.phone.trim(), values.password.trim());
+          await handleLogin(account, values.password.trim());
         }}
       >
         {({ handleChange, handleBlur, handleSubmit, setFieldValue, values }) => (
           <View className="flex-1 px-4 pt-8">
             <UnifiedTextInput
-              testID="login-email-input"
-              placeholder="请输入邮箱账号"
-              value={values.phone}
-              onChangeText={handleChange('phone')}
-              onBlur={handleBlur('phone')}
+              testID="login-username-input"
+              placeholder="请输入账号（邮箱或用户名）"
+              value={values.username}
+              onChangeText={handleChange('username')}
+              onBlur={handleBlur('username')}
               autoFocus={true}
               variant="underlined"
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
               showClearButton={true}
-              onClear={() => setFieldValue('phone', '')}
+              onClear={() => setFieldValue('username', '')}
             />
 
             <UnifiedTextInput
@@ -163,7 +158,7 @@ function LoginScreen() {
                 testID="login-submit-button"
                 title="登录"
                 fullWidth
-                disabled={!(values.phone && values.password && values.agree)}
+                disabled={!(values.username && values.password && values.agree)}
                 onPress={() => handleSubmit()}
               />
             </View>

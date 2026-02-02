@@ -48,6 +48,7 @@ export const STORAGE_KEYS = {
   USER_ID: 'userId',
   USER_NAME: 'userName',
   USER_CODE: 'userCode',
+  NICKNAME: 'nickname',
   USER_CORPORATION_NAME: 'corporationName',
   ORGANIZATION_ID: 'organizationId',
   CORPORATION_ID: 'corporationId',

@@ -395,17 +395,27 @@ export function handleValidationError(error: unknown): string {
 }
 
 /**
+ * 从错误对象中提取后端返回的 message（与统一响应 message/msg 一致）
+ */
+function getBackendMessage(error: unknown): string | undefined {
+  if (error && typeof error === 'object') {
+    const o = error as Record<string, unknown>;
+    const msg = (o.message ?? o.msg) as string | undefined;
+    if (typeof msg === 'string' && msg.trim()) return msg;
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return undefined;
+}
+
+/**
  * 认证错误处理
+ * 优先展示后端返回的 message，否则使用默认文案
  * @param error - 认证错误
  */
 export function handleAuthError(error: unknown): void {
   errorHandler.log(error, ErrorLevel.ERROR, ErrorCategory.AUTHENTICATION);
-
-  // 跳转到登录页
-  // navigate('Login');
-
-  // 显示提示
-  showToast('Authentication failed. Please login again.');
+  const message = getBackendMessage(error) ?? '登录失败，请重试';
+  showToast(message);
 }
 
 /**

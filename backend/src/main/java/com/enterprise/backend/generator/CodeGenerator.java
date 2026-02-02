@@ -19,6 +19,7 @@ import java.util.Collections;
  *
  * @author Enterprise Team
  */
+@SuppressWarnings("deprecation")
 public class CodeGenerator {
 
     public static void main(String[] args) {
