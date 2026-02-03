@@ -4,7 +4,8 @@
  */
 
 import Config from 'react-native-config';
-import { post, setHttpHeader } from '../api/client';
+import { createApi } from '@sales-spec/shared/api';
+import { setHttpHeader } from '../api/client';
 import { HEADER_KEYS } from '../constants/config';
 import { logger } from '../utils';
 import { STORAGE_KEYS, userMmkvStorage } from '../utils/mmkv';
@@ -34,6 +35,9 @@ class AuthError extends Error {
   }
 }
 
+// 创建 API 实例
+const api = createApi((Config.BASE_SERVER || '').replace(/\/$/, ''));
+
 /**
  * 调用 /api/v1/auth/login 获取 token 与用户信息
  * @param username - 用户名（支持邮箱或账号）
@@ -49,9 +53,9 @@ async function callLoginApi(
     throw new AuthError('服务器地址未配置');
   }
 
-  // 路径：BASE_SERVER 若已含 /api/v1 则用 auth/login，否则用 /api/v1/auth/login
-  const path = baseUrl.endsWith('/api/v1') ? 'auth/login' : '/api/v1/auth/login';
-  const data = await post<LoginResponseData>(path, { username, password });
+  // 路径：使用 /api/v1/auth/login
+  const path = '/api/v1/auth/login';
+  const data = await api.post<LoginResponseData>(path, { username, password });
 
   if (!data?.token) {
     throw new AuthError('未获取到有效的登录凭证');

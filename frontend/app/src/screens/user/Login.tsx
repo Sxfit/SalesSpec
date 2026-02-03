@@ -5,6 +5,7 @@ import React from 'react';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Config from 'react-native-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { t } from '@sales-spec/shared/i18n';
 import {
   AgreementCheckbox,
 } from '../../components/form/AgreementCheckbox';
@@ -57,8 +58,8 @@ function LoginScreen() {
    */
   const handleAgreementLinkPress = useMemoizedFn((type: 'use' | 'private') => {
     const url = type === 'use' ? PROTOCOL_URLS.USER : PROTOCOL_URLS.PRIVATE;
-    const title = type === 'use' ? '服务协议' : '隐私政策';
-    
+    const title = type === 'use' ? t('login.protocolUser') : t('login.protocolPrivate');
+
     navigateToWebView(url, title);
   });
 
@@ -67,7 +68,7 @@ function LoginScreen() {
    */
   useMount(() => {
     navigation.setOptions({
-      title: '账号登录',
+      title: t('login.title'),
       headerTitleAlign: 'center',
     });
   });
@@ -84,35 +85,35 @@ function LoginScreen() {
           const validator = new FormValidator();
 
           validator.validateField('agree', values.agree, [
-            value => (value ? null : '请先同意用户协议和隐私政策'),
+            value => (value ? null : t('login.agreeProtocol')),
           ]);
 
           // 账号：支持邮箱、手机号或用户名
           const account = values.username.trim();
           if (account.includes('@')) {
             validator.validateField('username', account, [
-              createRequiredValidator('邮箱'),
+              createRequiredValidator(t('login.emailRequired')),
               validateEmail,
             ]);
           } else if (/^\d+$/.test(account) || account.startsWith('+')) {
             validator.validateField('username', account, [
-              createRequiredValidator('手机号'),
+              createRequiredValidator(t('login.phoneRequired')),
               validatePhone,
             ]);
           } else {
             validator.validateField('username', account, [
-              createRequiredValidator('账号'),
+              createRequiredValidator(t('login.accountRequired')),
               (v: unknown) =>
-                typeof v === 'string' && v.trim().length >= 1 ? null : '请输入账号',
+                typeof v === 'string' && v.trim().length >= 1 ? null : t('login.pleaseInputAccount'),
             ]);
           }
 
-          validator.validateField('password', values.password, [createRequiredValidator('密码')]);
+          validator.validateField('password', values.password, [createRequiredValidator(t('login.pleaseInputPassword'))]);
 
           if (validator.hasErrors()) {
             const errors = validator.getErrors();
             const firstError = Array.isArray(errors) ? errors[0] : Object.values(errors)[0][0];
-            Alert.alert('提示', firstError);
+            Alert.alert(t('login.protocolTitle'), firstError);
             return;
           }
 
@@ -123,7 +124,7 @@ function LoginScreen() {
           <View className="flex-1 px-4 pt-8">
             <UnifiedTextInput
               testID="login-username-input"
-              placeholder="请输入账号（邮箱或用户名）"
+              placeholder={t('login.usernamePlaceholder')}
               value={values.username}
               onChangeText={handleChange('username')}
               onBlur={handleBlur('username')}
@@ -138,7 +139,7 @@ function LoginScreen() {
 
             <UnifiedTextInput
               testID="login-password-input"
-              placeholder="请输入登录密码"
+              placeholder={t('login.passwordPlaceholder')}
               value={values.password}
               variant="underlined"
               onChangeText={handleChange('password')}
@@ -154,7 +155,7 @@ function LoginScreen() {
             <View className="mt-6">
               <UnifiedButton
                 testID="login-submit-button"
-                title="登录"
+                title={t('login.loginButton')}
                 fullWidth
                 disabled={!(values.username && values.password && values.agree)}
                 onPress={() => handleSubmit()}
@@ -172,10 +173,10 @@ function LoginScreen() {
             <View className="flex-row items-center justify-between mb-8">
               <TouchableOpacity
                 onPress={() => {
-                  Alert.alert('提示', '忘记密码功能开发中');
+                  Alert.alert(t('login.protocolTitle'), t('login.forgotPasswordDeveloping'));
                 }}
               >
-                <Text className="text-base text-primary">忘记了密码?</Text>
+                <Text className="text-base text-primary">{t('login.forgotPassword')}</Text>
               </TouchableOpacity>
             </View>
           </View>
