@@ -58,10 +58,12 @@ module.exports = {
     'ios.sim.debug': {
       device: 'simulator',
       app: 'ios.debug',
+      loglevel: 'error', // 关键设置：只输出 error 及以上级别的日志
     },
     'ios.sim.release': {
       device: 'simulator',
       app: 'ios.release',
+      loglevel: 'error', // 关键设置：只输出 error 及以上级别的日志
     },
     'android.att.debug': {
       device: 'attached',
@@ -83,16 +85,12 @@ module.exports = {
   artifacts: {
     rootDir: '.artifacts', // 截图存储根目录
     plugins: {
+      log: { enabled: true }, // 启用日志记录
       screenshot: {
         enabled: true,
-        shouldTakeAutomaticSnapshots: true,
-        keepOnlyFailedTestsArtifacts: false,
-        takeWhen: {
-          testStart: true, // 测试开始时截图
-          testDone: true, // 测试结束时截图
-          appNotReady: true, // 应用未就绪时截图
-        },
+        shouldTakeAutomaticSnapshots: true, // 自动截图
       },
+      video: { enabled: true }, // 启用屏幕录制
     },
   },
 };

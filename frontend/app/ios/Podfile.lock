@@ -28,7 +28,7 @@ PODS:
   - libwebp/webp (1.5.0):
     - libwebp/sharpyuv
   - MMKVCore (2.2.4)
-  - NitroMmkv (4.1.1):
+  - NitroMmkv (4.1.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -59,7 +59,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - NitroModules (0.32.2):
+  - NitroModules (0.33.3):
     - boost
     - DoubleConversion
     - fast_float
@@ -2732,7 +2732,7 @@ PODS:
     - React-perflogger (= 0.83.1)
     - React-utils (= 0.83.1)
     - SocketRocket
-  - RNBootSplash (6.3.12):
+  - RNBootSplash (7.0.1):
     - boost
     - DoubleConversion
     - fast_float
@@ -3026,7 +3026,7 @@ PODS:
     - RNWorklets
     - SocketRocket
     - Yoga
-  - RNScreens (4.19.0):
+  - RNScreens (4.21.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -3053,10 +3053,10 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNScreens/common (= 4.19.0)
+    - RNScreens/common (= 4.21.0)
     - SocketRocket
     - Yoga
-  - RNScreens/common (4.19.0):
+  - RNScreens/common (4.21.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -3599,8 +3599,8 @@ SPEC CHECKSUMS:
   libdav1d: 23581a4d8ec811ff171ed5e2e05cd27bad64c39f
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
   MMKVCore: f2dd4c9befea04277a55e84e7812f930537993df
-  NitroMmkv: 6442be94d3e82b269032a1f7bf43b10b1b31c8dc
-  NitroModules: 92804e2ceb521c5f6b2922c71c963e7dd05b9e09
+  NitroMmkv: b281a438de7a88a5dd5f1bd4c13a2f4cf2f3a2c0
+  NitroModules: 8c19af225ee3fd4e0b5cb206bc783c6238fc00f5
   RCT-Folly: 59ec0ac1f2f39672a0c6e6cecdd39383b764646f
   RCTDeprecation: a41bbdd9af30bf2e5715796b313e44ec43eefff1
   RCTRequired: 7be34aabb0b77c3cefe644528df0fa0afad4e4d0
@@ -3676,7 +3676,7 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: bfb12ead469222b022a2024f32aba47ce50de512
   ReactCodegen: 894c9c13d45d134966e464ad5453a6d81f197910
   ReactCommon: 05ad684db7d88e194272ae26baddf6300e30b8b7
-  RNBootSplash: 9bcb1ea9b8a8199cf7e397200f38261424daac6f
+  RNBootSplash: 7b2c036b5ba76206f6e150e62d9fe910f14dc77d
   RNCClipboard: 962296f7af77f6c039b683e21c2e2255af9c05df
   RNDateTimePicker: e9e210197c267461f70f3f47bec705401ff72077
   RNFastImage: e75f88269b52687d6907db4f04f50095a6b1c921
@@ -3684,7 +3684,7 @@ SPEC CHECKSUMS:
   RNKeychain: 182d986f809280edd9444a557adc21845f7d1e6f
   RNLocalize: 3c2abf099ee0e6889289aba9a710ab54e9cae3f2
   RNReanimated: 361d5b8e20a77cd1f7907ad301f6d51ef79c1545
-  RNScreens: 69f68c95d395bc4261d27c3aae7b4a458b947b7e
+  RNScreens: 027c70a77ca883c8301515a6a35407e6b2f61911
   RNSVG: 55fc5dc0eaa36a875ffb7d05c0f2cd5b2cbfc342
   RNVectorIcons: 6acc19c833be864e9c70894e101a587fe491150a
   RNWorklets: 6c4441bf4c01fd1598099789264481d199d18968

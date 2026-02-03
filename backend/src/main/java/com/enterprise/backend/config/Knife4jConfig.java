@@ -23,8 +23,8 @@ public class Knife4jConfig {
                         .version("1.0.0")
                         .description("企业级 Spring Boot 后端框架 API 文档")
                         .contact(new Contact()
-                                .name("Enterprise Team")
-                                .email("enterprise@example.com"))
+                                .name("iCoding")
+                                .email("quany@live.com"))
                         .license(new License()
                                 .name("Apache 2.0")
                                 .url("https://www.apache.org/licenses/LICENSE-2.0.html")));

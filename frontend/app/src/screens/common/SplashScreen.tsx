@@ -12,7 +12,6 @@ import { HEADER_KEYS } from '../../constants/config';
 import { navigateToHome, navigateToLogin } from '../../navigation/exports';
 import { colors, spacing } from '../../theme';
 import { ICONS } from '../../utils';
-import { initEnumCache, restoreEnumFromCache } from '../../utils/enumCache';
 import { initLanguage } from '../../utils/language';
 import { logger } from '../../utils/logger';
 import { STORAGE_KEYS, userMmkvStorage } from '../../utils/mmkv';
@@ -84,12 +83,12 @@ export default function SplashScreen() {
         }
 
         // 6. 尝试从缓存恢复枚举值（如果有）
-        restoreEnumFromCache();
+        // restoreEnumFromCache();
 
         // 7. 初始化枚举缓存（异步加载，不阻塞启动）
-        initEnumCache().catch(error => {
-          logger.error('枚举缓存初始化失败:', error);
-        });
+        // initEnumCache().catch(error => {
+        //   logger.error('枚举缓存初始化失败:', error);
+        // });
 
         navigateToHome();
         await BootSplash.hide({ fade: true });

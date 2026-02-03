@@ -1,12 +1,258 @@
+/* 登录页：现代化 + 智能使命设计，SaaS 信任蓝 + 炫酷背景 */
+@primary: #2563eb;
+@primaryHover: #3b82f6;
+@bg: #f8fafc;
+@text: #1e293b;
+@textMuted: #64748b;
+@border: #e2e8f0;
+@cardBg: #ffffff;
+@radius: 12px;
+@shadow: 0 4px 24px rgba(30, 41, 59, 0.08);
+@shadowHover: 0 8px 32px rgba(30, 41, 59, 0.12);
+
 .root {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
   padding: 24px;
+  background: @bg;
+  /* 登录页使用 SaaS 信任蓝，覆盖主题主色 */
+  --ant-color-primary: @primary;
+  --ant-color-primary-hover: @primaryHover;
+}
+
+.container {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* 左侧：品牌与使命 - 炫酷背景图层 */
+.brand {
+  position: relative;
+  padding: 32px 28px;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 背景图：科技/数据感（Unsplash），可替换为自有图片 */
+.brandBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #0f172a;
+  background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Mesh 渐变叠加层，增强炫酷感与主色统一 */
+.brandMesh {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(37, 99, 235, 0.35) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 80% at 80% 70%, rgba(79, 70, 229, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 50% at 50% 50%, rgba(30, 58, 138, 0.2) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+/* 遮罩：保证文字对比度与可读性 */
+.brandOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.92) 100%);
+  pointer-events: none;
+}
+
+.brandInner {
+  position: relative;
+  z-index: 3;
+  max-width: 360px;
+}
+
+/* 智能使命区域：深色背景上的浅色文字与图标 */
+.brand .logo {
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+}
+
+.brand .title,
+.brand .tagline,
+.brand .mission li,
+.brand .missionIcon {
+  color: #f1f5f9;
+}
+
+.brand .tagline {
+  color: #cbd5e1;
+}
+
+.brand .mission li {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.brand .missionIcon {
+  color: #93c5fd;
+}
+
+.logoWrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: @text;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.tagline {
+  margin: 0 0 32px;
+  font-size: 15px;
+  color: @textMuted;
+  line-height: 1.5;
+}
+
+.mission {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mission li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: @text;
+  line-height: 1.4;
+  border-bottom: 1px solid @border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.missionIcon {
+  color: @primary;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* 右侧：登录卡片 */
+.formSection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .card {
   width: 100%;
   max-width: 400px;
+  padding: 40px 32px;
+  background: @cardBg;
+  border-radius: @radius;
+  box-shadow: @shadow;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: @shadowHover;
+  }
+
+  :global(.ant-card-body) {
+    padding: 0;
+  }
+}
+
+.cardTitle {
+  margin: 0 0 28px;
+  font-size: 22px;
+  font-weight: 600;
+  color: @text;
+}
+
+.inputIcon {
+  color: @textMuted;
+  margin-right: 8px;
+}
+
+.submitItem {
+  margin-bottom: 0;
+  margin-top: 8px;
+}
+
+.submitBtn {
+  height: 48px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: @primaryHover;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+}
+
+/* 底部链接 */
+.links {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid @border;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.link {
+  color: @primary;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+
+  &:hover {
+    color: @primaryHover;
+    opacity: 0.9;
+  }
+
+  &:focus-visible {
+    outline: 2px solid @primary;
+    outline-offset: 2px;
+  }
+}
+
+.linkDivider {
+  color: @border;
+  user-select: none;
 }

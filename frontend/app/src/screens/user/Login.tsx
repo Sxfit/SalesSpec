@@ -6,22 +6,20 @@ import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Config from 'react-native-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-    AgreementCheckbox,
+  AgreementCheckbox,
 } from '../../components/form/AgreementCheckbox';
 import { useLoading } from '../../components/loading';
 import { UnifiedButton, UnifiedTextInput } from '../../components/unified';
 import { PROTOCOL_URLS } from '../../constants/config';
 import { navigateToHome, navigateToWebView } from '../../navigation/exports';
 import { login } from '../../services/authService';
-import { logger } from '../../utils';
-import { initEnumCache } from '../../utils/enumCache';
 import { handleAuthError } from '../../utils/errorHandler';
 import { usePerformanceMonitor } from '../../utils/performance';
 import {
-    createRequiredValidator,
-    FormValidator,
-    validateEmail,
-    validatePhone,
+  createRequiredValidator,
+  FormValidator,
+  validateEmail,
+  validatePhone,
 } from '../../utils/validation';
 
 /**
@@ -42,9 +40,9 @@ function LoginScreen() {
 
       await login(username, password);
 
-      initEnumCache().catch(error => {
-        logger.error('枚举缓存初始化失败:', error);
-      });
+      // initEnumCache().catch(error => {
+      //   logger.error('枚举缓存初始化失败:', error);
+      // });
 
       hideLoading();
       navigateToHome();
