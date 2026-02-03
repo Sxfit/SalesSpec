@@ -3,8 +3,8 @@
  * 提供用户登录等认证相关功能，对接云帆 CRM 后端 /api/v1/auth/login
  */
 
-import Config from 'react-native-config';
 import { createApi } from '@sales-spec/shared/api';
+import Config from 'react-native-config';
 import { setHttpHeader } from '../api/client';
 import { HEADER_KEYS } from '../constants/config';
 import { logger } from '../utils';
@@ -54,7 +54,7 @@ async function callLoginApi(
   }
 
   // 路径：使用 /api/v1/auth/login
-  const path = '/api/v1/auth/login';
+  const path = '/auth/login';
   const data = await api.post<LoginResponseData>(path, { username, password });
 
   if (!data?.token) {

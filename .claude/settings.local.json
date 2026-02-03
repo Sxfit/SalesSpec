@@ -7,7 +7,14 @@
       "Bash(mvn:*)",
       "Bash(ls:*)",
       "Bash(npx openspec --help:*)",
-      "Bash(yes:*)"
+      "Bash(yes:*)",
+      "Bash(git check-ignore -q:*)",
+      "Bash(git -C /Volumes/Samsung/temp/SalesSpec add .gitignore)",
+      "Bash(git -C /Volumes/Samsung/temp/SalesSpec commit -m \"chore: add .worktrees to gitignore\" --no-verify)",
+      "Bash(pnpm install)",
+      "Bash(yarn install)",
+      "Bash(pnpm run test)",
+      "Bash(yarn test)"
     ]
   }
 }

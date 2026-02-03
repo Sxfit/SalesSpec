@@ -15,6 +15,7 @@ module.exports = {
         root: ['.'],
         alias: {
           '^@/(.+)': './src/\\1',
+          '^@sales-spec/shared/(.+)': '../shared/src/\\1',
         },
       },
     ],
