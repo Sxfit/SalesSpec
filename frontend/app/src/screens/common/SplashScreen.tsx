@@ -1,4 +1,5 @@
 import FastImage from '@d11/react-native-fast-image';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { Icon, Text } from '@rneui/themed';
 import { useMount } from 'ahooks';
 import React, { useState } from 'react';
@@ -9,7 +10,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { commonApi } from '../../api';
 import { initializeHeaders, setHttpHeader } from '../../api/client';
 import { HEADER_KEYS } from '../../constants/config';
-import { navigateToHome, navigateToLogin } from '../../navigation/exports';
 import { colors, spacing } from '../../theme';
 import { ICONS } from '../../utils';
 import { initLanguage } from '../../utils/language';
@@ -37,6 +37,7 @@ FastImage.preload(
 export default function SplashScreen() {
   const [networkError, setNetworkError] = useState(false);
   const [isRetrying, setIsRetrying] = useState(false);
+  const navigation = useNavigation();
 
   useMount(() => {
     initializeApp();
@@ -67,6 +68,21 @@ export default function SplashScreen() {
       // 4. 检查用户凭证（仅根据 token 与存储字段 token/userId/username/nickname/USER_NAME）
       const token = await getAuthToken();
 
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/81a29663-5a84-46b1-bbf2-b7a0c2c599c1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          location: 'SplashScreen.tsx:initializeApp',
+          message: 'after getAuthToken',
+          data: { hasToken: !!token },
+          timestamp: Date.now(),
+          sessionId: 'debug-session',
+          hypothesisId: 'H3',
+        }),
+      }).catch(() => {});
+      // #endregion
+
       if (token) {
         setHttpHeader(HEADER_KEYS.AUTH_TOKEN, token);
 
@@ -77,7 +93,9 @@ export default function SplashScreen() {
             ? await validateToken(userId)
             : true;
         if (!isTokenValid) {
-          navigateToLogin();
+          navigation.dispatch(
+            CommonActions.reset({ index: 0, routes: [{ name: 'Login' }] }),
+          );
           await BootSplash.hide({ fade: true });
           return;
         }
@@ -90,18 +108,38 @@ export default function SplashScreen() {
         //   logger.error('枚举缓存初始化失败:', error);
         // });
 
-        navigateToHome();
+        navigation.dispatch(
+          CommonActions.reset({ index: 0, routes: [{ name: 'HomeTabs' }] }),
+        );
         await BootSplash.hide({ fade: true });
         return;
       }
 
       // 未登录：跳转到登录页
-      navigateToLogin();
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/81a29663-5a84-46b1-bbf2-b7a0c2c599c1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          location: 'SplashScreen.tsx:navigateToLogin',
+          message: 'calling navigateToLogin',
+          data: {},
+          timestamp: Date.now(),
+          sessionId: 'debug-session',
+          hypothesisId: 'H1',
+        }),
+      }).catch(() => {});
+      // #endregion
+      navigation.dispatch(
+        CommonActions.reset({ index: 0, routes: [{ name: 'Login' }] }),
+      );
       await BootSplash.hide({ fade: true });
     } catch (error) {
       // 初始化失败或认证检查失败，跳转到登录页
       logger.error('SplashScreen initialization error:', error);
-      navigateToLogin();
+      navigation.dispatch(
+        CommonActions.reset({ index: 0, routes: [{ name: 'Login' }] }),
+      );
       await BootSplash.hide({ fade: true });
     }
   };

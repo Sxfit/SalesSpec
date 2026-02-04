@@ -1,13 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
+import { t } from '@sales-spec/shared/i18n';
 import { useMemoizedFn, useMount } from 'ahooks';
 import { Formik } from 'formik';
 import React from 'react';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Config from 'react-native-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { t } from '@sales-spec/shared/i18n';
 import {
-  AgreementCheckbox,
+    AgreementCheckbox,
 } from '../../components/form/AgreementCheckbox';
 import { useLoading } from '../../components/loading';
 import { UnifiedButton, UnifiedTextInput } from '../../components/unified';
@@ -17,10 +17,10 @@ import { login } from '../../services/authService';
 import { handleAuthError } from '../../utils/errorHandler';
 import { usePerformanceMonitor } from '../../utils/performance';
 import {
-  createRequiredValidator,
-  FormValidator,
-  validateEmail,
-  validatePhone,
+    createRequiredValidator,
+    FormValidator,
+    validateEmail,
+    validatePhone,
 } from '../../utils/validation';
 
 /**
@@ -67,6 +67,20 @@ function LoginScreen() {
    * 设置导航栏标题
    */
   useMount(() => {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/81a29663-5a84-46b1-bbf2-b7a0c2c599c1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        location: 'Login.tsx:useMount',
+        message: 'Login screen mounted',
+        data: {},
+        timestamp: Date.now(),
+        sessionId: 'debug-session',
+        hypothesisId: 'H4',
+      }),
+    }).catch(() => {});
+    // #endregion
     navigation.setOptions({
       title: t('login.title'),
       headerTitleAlign: 'center',

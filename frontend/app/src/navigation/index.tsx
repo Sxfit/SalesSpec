@@ -8,11 +8,11 @@ import LoadingProvider from '../components/loading';
 import { logger } from '../utils/logger';
 
 import {
-  createNavigationContainerRef,
-  NavigationAction,
-  NavigationState,
-  StackActions,
-  useNavigation as useRNNavigation,
+    createNavigationContainerRef,
+    NavigationAction,
+    NavigationState,
+    StackActions,
+    useNavigation as useRNNavigation,
 } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ThemeProvider } from '@rneui/themed';
@@ -250,6 +250,13 @@ const RootStack = createNativeStackNavigator({
         freezeOnBlur: true,
       },
       screen: HomeTabs,
+    },
+    Login: {
+      screen: withSuspense(LoginScreen),
+      options: {
+        title: '登录',
+        headerShown: true,
+      },
     },
     Todo: {
       screen: withSuspense(TodoScreen),
@@ -833,19 +840,7 @@ const RootStack = createNativeStackNavigator({
     // 全屏手势
     fullScreenGestureEnabled: true,
   },
-  groups: {
-    // 定义组
-    ModalGroup: {
-      screenOptions: {
-        presentation: 'modal',
-      },
-      screens: {
-        // 定义该组包含的屏幕
-        Login: LoginScreen,
-        // Login: FunnelAnalysisScreen,
-      },
-    },
-  },
+  groups: {},
 });
 
 const Pages = createStaticNavigation(RootStack);
@@ -901,6 +896,20 @@ declare global {
  */
 function checkNavigationReady(): boolean {
   if (!navigationRef.isReady()) {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/81a29663-5a84-46b1-bbf2-b7a0c2c599c1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        location: 'navigation/index.tsx:checkNavigationReady',
+        message: 'Navigation not ready, skip',
+        data: {},
+        timestamp: Date.now(),
+        sessionId: 'debug-session',
+        hypothesisId: 'H1',
+      }),
+    }).catch(() => {});
+    // #endregion
     logger.warn('Navigation not ready');
     return false;
   }
@@ -954,22 +963,49 @@ export function navigate<RouteName extends keyof RootStackParamList>(
   );
 }
 
+const RESET_RETRY_DELAY_MS = 100;
+const RESET_MAX_RETRIES = 60;
+
 /**
  * 重置导航栈
+ * 若导航未就绪则延迟重试，避免 Splash 等启动时调用 reset 被静默忽略导致无法进入登录页
  */
-export function reset(options: {
-  index: number;
-  routes: Array<{
-    name: keyof RootStackParamList;
-    params?: RootStackParamList[keyof RootStackParamList];
-  }>;
-}): void {
-  safeNavigate(
-    () => {
-      navigationRef.reset(options as never);
-    },
-    'Reset navigation error',
-  );
+export function reset(
+  options: {
+    index: number;
+    routes: Array<{
+      name: keyof RootStackParamList;
+      params?: RootStackParamList[keyof RootStackParamList];
+    }>;
+  },
+  retryCount = 0,
+): void {
+  // #region agent log
+  const routeNames = options.routes.map(r => r.name).join(',');
+  fetch('http://127.0.0.1:7243/ingest/81a29663-5a84-46b1-bbf2-b7a0c2c599c1', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      location: 'navigation/index.tsx:reset',
+      message: 'reset called',
+      data: { routeNames, isReady: navigationRef.isReady(), retryCount },
+      timestamp: Date.now(),
+      sessionId: 'debug-session',
+      hypothesisId: 'H1',
+    }),
+  }).catch(() => {});
+  // #endregion
+  if (!navigationRef.isReady()) {
+    if (retryCount < RESET_MAX_RETRIES) {
+      setTimeout(() => reset(options, retryCount + 1), RESET_RETRY_DELAY_MS);
+    }
+    return;
+  }
+  try {
+    navigationRef.reset(options as never);
+  } catch (error) {
+    logger.error('Reset navigation error', error);
+  }
 }
 
 /**

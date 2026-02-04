@@ -16,6 +16,12 @@ module.exports = {
       build:
         'xcodebuild -workspace ios/Sales.xcworkspace -scheme Sales -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build',
     },
+    'ios.e2e': {
+      type: 'ios.app',
+      binaryPath: 'ios/build/Build/Products/Debug-iphonesimulator/Sales.app',
+      build:
+        'ENVFILE=.env.e2e xcodebuild -workspace ios/Sales.xcworkspace -scheme Sales -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build',
+    },
     'ios.release': {
       type: 'ios.app',
       binaryPath: 'ios/build/Build/Products/Release-iphonesimulator/Sales.app',
@@ -59,6 +65,11 @@ module.exports = {
       device: 'simulator',
       app: 'ios.debug',
       loglevel: 'error', // 关键设置：只输出 error 及以上级别的日志
+    },
+    'ios.sim.e2e': {
+      device: 'simulator',
+      app: 'ios.e2e',
+      loglevel: 'error',
     },
     'ios.sim.release': {
       device: 'simulator',

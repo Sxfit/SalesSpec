@@ -122,6 +122,24 @@ export default function RootApp() {
     BackHandler.exitApp();
   }, []);
 
+  // #region agent log
+  const logAgree = () => {
+    fetch('http://127.0.0.1:7243/ingest/81a29663-5a84-46b1-bbf2-b7a0c2c599c1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        location: 'App.tsx:RootApp',
+        message: 'render branch',
+        data: { agree: !!agree },
+        timestamp: Date.now(),
+        sessionId: 'debug-session',
+        hypothesisId: 'H2',
+      }),
+    }).catch(() => {});
+  };
+  logAgree();
+  // #endregion
+
   // 已同意协议，显示应用
   if (agree) {
     return <App />;

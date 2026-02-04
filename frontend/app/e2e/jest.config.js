@@ -1,12 +1,14 @@
 /** @type {import('@jest/types').Config.InitialOptions} */
 module.exports = {
   rootDir: '..',
-  testMatch: ['<rootDir>/e2e/**/*.test.js'],
-  testTimeout: 120000,
-  maxWorkers: 1,
+  testRunner: 'jest-circus/runner',
+  testEnvironment: 'detox/runners/jest/testEnvironment',
   globalSetup: 'detox/runners/jest/globalSetup',
   globalTeardown: 'detox/runners/jest/globalTeardown',
   reporters: ['detox/runners/jest/reporter'],
-  testEnvironment: 'detox/runners/jest/testEnvironment',
+  setupFilesAfterEnv: ['./e2e/setup.js'],
+  testTimeout: 120000,
   verbose: true,
+  maxWorkers: 1,
+  testMatch: ['<rootDir>/e2e/**/*.spec.js'],
 };

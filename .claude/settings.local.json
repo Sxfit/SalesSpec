@@ -14,7 +14,10 @@
       "Bash(pnpm install)",
       "Bash(yarn install)",
       "Bash(pnpm run test)",
-      "Bash(yarn test)"
+      "Bash(yarn test)",
+      "Bash(npx tsc:*)",
+      "Bash(yarn lint:*)",
+      "Bash(git add:*)"
     ]
   }
 }

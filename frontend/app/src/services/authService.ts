@@ -53,7 +53,7 @@ async function callLoginApi(
     throw new AuthError('服务器地址未配置');
   }
 
-  // 路径：使用 /api/v1/auth/login
+  // 路径：使用 /auth/login
   const path = '/auth/login';
   const data = await api.post<LoginResponseData>(path, { username, password });
 
