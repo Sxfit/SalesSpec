@@ -24,7 +24,7 @@ import java.nio.file.StandardOpenOption;
 @EnableConfigurationProperties(StorageProperties.class)
 public class BackendApplication {
 
-    private static final Path DEBUG_LOG = Path.of("/Volumes/Samsung/temp/SalesSpec/.cursor/debug.log");
+    private static final Path DEBUG_LOG = Path.of("/Volumes/Samsung/temp/SalesSpec/debug.log");
 
     public static void main(String[] args) {
         // #region agent log

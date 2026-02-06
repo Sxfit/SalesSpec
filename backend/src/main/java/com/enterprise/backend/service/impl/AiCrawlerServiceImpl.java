@@ -19,6 +19,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * AI爬虫服务实现
@@ -226,33 +227,32 @@ public class AiCrawlerServiceImpl implements AiCrawlerService {
             log.info("开始爬取数据: source={}, targetUrl={}", source.getSourceCode(), source.getTargetUrl());
 
             int batchSize = source.getBatchSize() != null ? source.getBatchSize() : 100;
+            ThreadLocalRandom random = ThreadLocalRandom.current();
 
             for (int i = 0; i < batchSize; i++) {
                 try {
                     // 创建模拟原始数据
-                    Map<String, Object> rawData = createMockRawData(source, i);
+                    Map<String, Object> rawData = createMockRawData(source, i, random);
 
                     // AI结构化处理
                     Lead lead;
+                    int confidence = -1;
+                    boolean needsHumanReview = false;
+
                     if (source.getAiEnabled() && aiStructuringService != null) {
                         lead = aiStructuringService.structureLead(rawData, source.getSourceCode());
 
-                        // 检查是否需要人工复核
-                        int confidence = aiStructuringService.calculateConfidenceScore(rawData);
-                        if (aiStructuringService.needsHumanReview(confidence)) {
-                            lead.setTags((lead.getTags() != null ? lead.getTags() + "," : "") + "待复核");
-                        }
+                        // 只计算一次置信度,避免重复计算与重复标签
+                        confidence = aiStructuringService.calculateConfidenceScore(rawData);
+                        needsHumanReview = aiStructuringService.needsHumanReview(confidence);
                     } else {
                         // 非AI模式，创建基础线索
                         lead = createLeadFromRawData(rawData, source);
                     }
 
                     // 检查置信度，低置信度标记为待复核
-                    if (source.getAiEnabled() && aiStructuringService != null) {
-                        int confidence = aiStructuringService.calculateConfidenceScore(rawData);
-                        if (aiStructuringService.needsHumanReview(confidence)) {
-                            lead.setTags((lead.getTags() != null ? lead.getTags() + "," : "") + "待复核");
-                        }
+                    if (needsHumanReview) {
+                        appendTag(lead, "待复核");
                     }
 
                     // 保存线索(带去重逻辑)
@@ -289,11 +289,11 @@ public class AiCrawlerServiceImpl implements AiCrawlerService {
     /**
      * 创建模拟原始数据
      */
-    private Map<String, Object> createMockRawData(AiCrawlerSource source, int index) {
+    private Map<String, Object> createMockRawData(AiCrawlerSource source, int index, ThreadLocalRandom random) {
         Map<String, Object> rawData = new HashMap<>();
         rawData.put("customerName", "测试品牌" + (index + 1));
         rawData.put("contactName", "联系人" + (index + 1));
-        rawData.put("contactPhone", "138" + String.format("%08d", new Random().nextInt(100000000)));
+        rawData.put("contactPhone", "138" + String.format("%08d", random.nextInt(100000000)));
         rawData.put("contactEmail", "contact" + (index + 1) + "@example.com");
         rawData.put("companyAddress", source.getSourceType() + "区域地址");
         rawData.put("industry", "餐饮");
@@ -301,10 +301,10 @@ public class AiCrawlerServiceImpl implements AiCrawlerService {
         rawData.put("regionCode", source.getRegionCode() != null ? source.getRegionCode() : "CN");
 
         // 随机添加一些标签数据
-        if (new Random().nextBoolean()) {
+        if (random.nextBoolean()) {
             rawData.put("hasPhysicalStore", true);
         }
-        if (new Random().nextBoolean()) {
+        if (random.nextBoolean()) {
             rawData.put("overseas", true);
         }
 
@@ -347,6 +347,27 @@ public class AiCrawlerServiceImpl implements AiCrawlerService {
         lead.setTags("AI");
 
         return lead;
+    }
+
+    /**
+     * 为线索追加标签,避免重复
+     */
+    private void appendTag(Lead lead, String tag) {
+        if (lead == null || !StringUtils.hasText(tag)) {
+            return;
+        }
+
+        String tags = lead.getTags();
+        if (!StringUtils.hasText(tags)) {
+            lead.setTags(tag);
+            return;
+        }
+
+        // 避免重复追加同一标签
+        List<String> existing = Arrays.asList(tags.split(","));
+        if (existing.stream().noneMatch(t -> t.trim().equals(tag))) {
+            lead.setTags(tags + "," + tag);
+        }
     }
 
     /**

@@ -1,4 +1,13 @@
 backend/target
 frontend/web/node_modules
+frontend/web/dist
 frontend/app/node_modules
-.cursor/debug.log
+frontend/app/android
+frontend/app/ios
+frontend/app/build
+frontend/app/.bundle
+frontend/app/verdor
+frontend/app/.artifacts
+**/*.png, **/*.jpg, **/*.mp4
+**/__snapshots__/**, coverage/**
+*.log
